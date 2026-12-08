@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Comunicación con el cliente</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen" style="padding: {{ pad }}">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="head-t"><span class="faint">Servicio S-1042 · Nissan Versa 2018 · Juan Pérez</span><h1>Comunicación con el cliente</h1></div>
+  </sc-if>
+
+  <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v5h1"></path></svg>
+    <div><b>Tú revisas y envías el mensaje</b>Motor al Día prepara el texto y abre WhatsApp con el número del cliente. El envío lo hace el personal desde WhatsApp; la plataforma no manda mensajes por su cuenta.</div></div>
+
+  <div class="seg" aria-label="Tipo de mensaje">
+    <button class="{{ c.quote }}" onClick="{{ st.quote }}">Diagnóstico y presupuesto</button>
+    <button class="{{ c.ready }}" onClick="{{ st.ready }}">Vehículo listo</button>
+  </div>
+
+  <div class="two">
+    <div class="stack" style="gap: 20px">
+      <div class="card">
+        <h3>Mensaje para Juan Pérez · <span class="num">33 1458 2290</span></h3>
+        <div class="field"><label class="lbl" for="msg">Texto (puedes ajustarlo)</label>
+          <textarea key="{{ kind }}" id="msg" class="inp" style="min-height: 190px" defaultValue="{{ text }}" onChange="{{ onText }}"></textarea></div>
+        <div class="actions">
+          <button class="btn btn-wa" onClick="{{ openWa }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Abrir WhatsApp con el mensaje</button>
+          <sc-if value="{{ isReady }}" hint-placeholder-val="{{ false }}"><button class="btn btn-s" onClick="{{ askDeliver }}">Registrar entrega</button></sc-if>
+        </div>
+        <sc-if value="{{ sentNote }}" hint-placeholder-val="{{ false }}"><div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Simulación</b>Aquí se abriría WhatsApp con el texto listo. Se registra «Compartido por WhatsApp» en el historial cuando confirmes que lo enviaste.</div></div></sc-if>
+        <sc-if value="{{ delivered }}" hint-placeholder-val="{{ false }}"><div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Entrega registrada (simulación)</b>El servicio pasaría a «Entregado» y quedaría en el historial del vehículo. Saldo pendiente: $3,650.00.</div></div></sc-if>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><h3>Enlace privado del cliente</h3><span class="tag {{ linkTone }}">{{ linkStatus }}</span></div>
+        <div class="linkbox"><code>{{ link }}</code><button class="btn btn-s btn-sm" onClick="{{ copy }}">Copiar</button></div>
+        <span class="faint">Muestra estado, diagnóstico, notas, fotos y el presupuesto vigente. Vence en 30 días · creado {{ linkDate }}.</span>
+        <sc-if value="{{ oldLink }}" hint-placeholder-val="{{ false }}"><div class="inset small"><span class="tag t-red" style="height: 22px">Invalidado</span> <span class="faint" style="margin-left: 6px">motoraldia.mx/v/8KQ2-TX7M ya no abre la información del servicio.</span></div></sc-if>
+        <div class="actions">
+          <button class="btn btn-s" onClick="{{ preview }}">Ver lo que verá el cliente</button>
+          <button class="btn btn-d" onClick="{{ askInvalidate }}">Invalidar y generar nuevo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Vista previa en WhatsApp</h3>
+      <div class="wa">
+        <div class="faint" style="text-align: center; color: #8696A0">Hoy</div>
+        <div class="wa-b">{{ text }}</div>
+        <div style="align-self: flex-end; color: #8696A0; font-size: 11px">Mensaje de ejemplo · no enviado</div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ confirmInv }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Invalidar enlace">
+      <h2>¿Invalidar el enlace actual?</h2>
+      <p class="muted">Quien tenga el enlace anterior ya no podrá ver la información del servicio. Se generará uno nuevo que tendrás que compartir otra vez.</p>
+      <p class="small">Úsalo si el enlace se envió a otro número o si el cliente lo reenvió por error.</p>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeInv }}">Cancelar</button><button class="btn btn-d" onClick="{{ doInv }}">Invalidar y generar nuevo</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ confirmDel }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Registrar entrega">
+      <h2>Registrar entrega</h2>
+      <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>Queda saldo pendiente: $3,650.00</b>Puedes registrar la entrega de todos modos o registrar el pago primero.</div></div>
+      <div class="fgrid"><div class="field"><label class="lbl" for="dd">Fecha y hora</label><input id="dd" class="inp" defaultValue="24/11/2026 18:30"></div><div class="field"><label class="lbl" for="dr">Recibió</label><input id="dr" class="inp" defaultValue="Juan Pérez Ramírez"></div></div>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeDel }}">Cancelar</button><button class="btn btn-p" onClick="{{ doDel }}">Registrar entrega</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"$preview":{"width":1200,"height":1200}}'>
+class Component extends DCLogic {
+  state = { kind: 'quote', edits: {}, sent: false, inv: false, regenerated: false, del: false, delivered: false, toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const link = s.regenerated ? 'https://motoraldia.mx/v/R4ZP-91LD' : 'https://motoraldia.mx/v/8KQ2-TX7M';
+    const tpl = {
+      quote: 'Hola Juan, te escribimos de Taller Mecánico El Pistón.\n\nYa revisamos tu Nissan Versa 2018. Encontramos que también está roto el soporte de motor (por eso vibraba el volante). Te mandamos la versión 2 del presupuesto: $4,650.00.\n\nAquí puedes ver el diagnóstico, las fotos y el detalle:\n' + link + '\n\nPara autorizar o si tienes dudas, contéstanos por aquí o llámanos al 33 1234 5678.',
+      ready: 'Hola Juan, ¡tu Nissan Versa 2018 ya está listo!\n\nPuedes pasar por él hoy de 9:00 a 18:00. Saldo pendiente: $3,650.00.\n\nDetalle del servicio:\n' + link + '\n\nTaller Mecánico El Pistón · Av. Patria 1234, Zapopan.'
+    };
+    const text = s.edits[s.kind] != null ? s.edits[s.kind] : tpl[s.kind];
+    return {
+      standalone: !P.role, pad: P.role ? '0' : '28px',
+      kind: s.kind + (s.regenerated ? '-2' : ''),
+      c: { quote: s.kind === 'quote' ? 'on' : '', ready: s.kind === 'ready' ? 'on' : '' },
+      st: { quote: () => this.setState({ kind: 'quote', sent: false }), ready: () => this.setState({ kind: 'ready', sent: false }) },
+      text, onText: (e) => { const ed = Object.assign({}, s.edits); ed[s.kind] = e.target.value; this.setState({ edits: ed }); },
+      isReady: s.kind === 'ready',
+      openWa: () => this.setState({ sent: true }), sentNote: s.sent,
+      link, linkStatus: 'Vigente', linkTone: 't-green', linkDate: s.regenerated ? 'hoy' : '22 nov 2026', oldLink: s.regenerated,
+      copy: () => this.setState({ toast: 'Simulación: enlace copiado.' }),
+      preview: () => { if (P.go) P.go('vista'); else this.setState({ toast: 'Abre la tarjeta «Vista privada del cliente» del lienzo.' }); },
+      askInvalidate: () => this.setState({ inv: true }), closeInv: () => this.setState({ inv: false }),
+      doInv: () => this.setState({ inv: false, regenerated: true, edits: {}, toast: 'Simulación: se generó un enlace nuevo. El anterior quedó invalidado.' }),
+      confirmInv: s.inv,
+      askDeliver: () => this.setState({ del: true }), closeDel: () => this.setState({ del: false }),
+      doDel: () => this.setState({ del: false, delivered: true }), confirmDel: s.del, delivered: s.delivered,
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

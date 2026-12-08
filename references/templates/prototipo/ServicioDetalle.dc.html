@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle del servicio S-1042</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Rol simulado:</span>
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button class="chip {{ r.cls }}" onClick="{{ r.pick }}">{{ r.label }}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ created }}" hint-placeholder-val="{{ false }}">
+    <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Servicio creado (simulación)</b>Para seguir el recorrido mostramos un servicio de ejemplo que ya tiene diagnóstico, presupuesto y pagos.</div></div>
+  </sc-if>
+
+  <div class="head">
+    <div class="head-t">
+      <div class="crumb"><a href="#" onClick="{{ toList }}">Servicios</a><span>›</span><span>S-1042</span></div>
+      <div class="row" style="gap: 12px"><h1>Nissan Versa 2018</h1><span class="tag {{ statusTone }}" style="height: 30px; font-size: 14px">{{ status }}</span></div>
+      <span class="muted">Juan Pérez Ramírez · JKL-482-B · Recibido el 22 nov 2026</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-s" onClick="{{ openStatus }}">Cambiar estado</button>
+      <sc-if value="{{ canOffice }}" hint-placeholder-val="{{ true }}">
+        <button class="btn btn-wa" onClick="{{ tabs.comunicacion.go }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Compartir</button>
+        <button class="btn btn-p" onClick="{{ tabs.pagos.go }}">Registrar pago</button>
+      </sc-if>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 18px 20px 14px">
+    <div class="steps">
+      <sc-for list="{{ steps }}" as="p" hint-placeholder-count="7"><div class="step {{ p.cls }}"><div class="dot"><sc-if value="{{ p.done }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#04170D" stroke-width="3.5" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></div>{{ p.label }}</div></sc-for>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <sc-for list="{{ tabList }}" as="t" hint-placeholder-count="6"><button role="tab" class="{{ t.cls }}" onClick="{{ t.go }}">{{ t.label }}</button></sc-for>
+  </div>
+
+  <sc-if value="{{ is.resumen }}" hint-placeholder-val="{{ true }}">
+    <div class="two">
+      <div class="stack" style="gap: 20px">
+        <div class="card">
+          <h3>Motivo de ingreso</h3>
+          <p>Ruido al frenar y vibración en el volante a más de 60 km/h. El cliente comenta que empezó hace dos semanas.</p>
+          <div class="hr"></div>
+          <div class="card-t"><h3>Diagnóstico</h3><button class="btn btn-g btn-sm" onClick="{{ tabs.diagnostico.go }}">Ver completo</button></div>
+          <p class="muted">Balatas delanteras al 10 % y discos con desgaste irregular. Líquido de frenos contaminado. Soporte de motor delantero roto (causa de la vibración).</p>
+          <div class="photos" style="grid-template-columns: repeat(auto-fill, minmax(120px, 1fr))">
+            <div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg><div class="cap">Balata delantera izq.</div></div>
+            <div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg><div class="cap">Disco con surcos</div></div>
+            <div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg><div class="cap">Soporte de motor</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-t"><h3>Presupuesto</h3><button class="btn btn-g btn-sm" onClick="{{ tabs.presupuesto.go }}">Ver presupuesto</button></div>
+          <div class="between inset"><div><div style="font-weight: 600">Versión 2 · $4,650</div><div class="faint">Enviada por WhatsApp el 23 nov · 18:20</div></div><span class="tag t-amber">Pendiente de autorización</span></div>
+          <div class="between inset"><div><div style="font-weight: 600">Versión 1 · $2,200</div><div class="faint">Autorizada por WhatsApp el 22 nov</div></div><span class="tag t-green">Autorizada</span></div>
+        </div>
+      </div>
+      <div class="stack" style="gap: 20px">
+        <div class="card">
+          <h3>Cliente y vehículo</h3>
+          <div class="kv" style="grid-template-columns: 1fr 1fr">
+            <div><span>Cliente</span><b>Juan Pérez Ramírez</b></div><div><span>Celular</span><b class="num">33 1458 2290</b></div>
+            <div><span>Vehículo</span><b>Nissan Versa 2018</b></div><div><span>Placas</span><b>JKL-482-B</b></div>
+            <div><span>Kilometraje</span><b class="num">86,400 km</b></div><div><span>Cita</span><b>Sin cita</b></div>
+          </div>
+          <button class="btn btn-s btn-sm" style="align-self: flex-start" onClick="{{ toCar }}">Ver vehículo e historial</button>
+        </div>
+        <sc-if value="{{ canOffice }}" hint-placeholder-val="{{ true }}">
+          <div class="card">
+            <div class="card-t"><h3>Pagos</h3><button class="btn btn-g btn-sm" onClick="{{ tabs.pagos.go }}">Ver pagos</button></div>
+            <div class="stack" style="gap: 8px">
+              <div class="between"><span class="muted">Total vigente</span><b class="num">$4,650</b></div>
+              <div class="between"><span class="muted">Pagado (anticipo)</span><b class="num" style="color: #3DD68C">$1,000</b></div>
+              <div class="hr"></div>
+              <div class="between"><span style="font-weight: 600">Saldo pendiente</span><b class="num" style="color: #FF6B6B; font-size: 20px">$3,650</b></div>
+            </div>
+          </div>
+        </sc-if>
+        <div class="card"><h3>Asignado a</h3><div class="row" style="gap: 12px"><div class="av">JR</div><div><div style="font-weight: 600">José Luis Ramos</div><div class="faint">Mecánico</div></div></div></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.diagnostico }}" hint-placeholder-val="{{ false }}"><dc-import name="Diagnostico" role="{{ role }}" hint-size="100%,1100px"></dc-import></sc-if>
+  <sc-if value="{{ is.presupuesto }}" hint-placeholder-val="{{ false }}"><dc-import name="Presupuesto" role="{{ role }}" go="{{ rawGo }}" hint-size="100%,1100px"></dc-import></sc-if>
+  <sc-if value="{{ is.pagos }}" hint-placeholder-val="{{ false }}"><dc-import name="Pagos" role="{{ role }}" hint-size="100%,1100px"></dc-import></sc-if>
+  <sc-if value="{{ is.comunicacion }}" hint-placeholder-val="{{ false }}"><dc-import name="Comunicacion" role="{{ role }}" go="{{ rawGo }}" hint-size="100%,1100px"></dc-import></sc-if>
+
+  <sc-if value="{{ is.historial }}" hint-placeholder-val="{{ false }}">
+    <div class="card" style="max-width: 760px">
+      <h3>Historial de cambios</h3>
+      <div class="tl">
+        <sc-if value="{{ changed }}" hint-placeholder-val="{{ false }}"><div class="tl-i"><div class="tl-d or"></div><div><div style="font-weight: 600">Estado cambiado a «{{ status }}»</div><div class="faint">Ahora · {{ userName }} · simulación</div></div></div></sc-if>
+        <sc-for list="{{ history }}" as="h" hint-placeholder-count="8"><div class="tl-i"><div class="tl-d {{ h.c }}"></div><div><div style="font-weight: 600">{{ h.t }}</div><div class="faint">{{ h.d }}</div></div></div></sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ statusOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Cambiar estado">
+      <h2>Cambiar estado del servicio</h2>
+      <p class="muted">El cambio queda registrado en el historial con tu nombre y la hora.</p>
+      <div class="stack" style="gap: 8px">
+        <sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="9"><button class="appt" onClick="{{ o.pick }}" style="min-height: 48px; {{ o.ring }}"><span class="tag {{ o.tone }}">{{ o.label }}</span><span class="faint">{{ o.hint }}</span></button></sc-for>
+      </div>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeStatus }}">Cerrar</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1500}}'>
+class Component extends DCLogic {
+  state = { tab: 'resumen', role: 'dueno', status: 'Esperando autorización', changed: false, statusOpen: false, toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const role = P.role || s.role;
+    const rawSub = P.go ? (P.sub || 'resumen') : s.tab;
+    const created = rawSub === 'creado';
+    let tab = created ? 'resumen' : rawSub;
+    const office = role !== 'meca';
+    const allTabs = [['resumen', 'Resumen'], ['diagnostico', 'Diagnóstico y fotos'], ['presupuesto', 'Presupuesto'], ['pagos', 'Pagos'], ['comunicacion', 'WhatsApp'], ['historial', 'Historial']];
+    const visible = allTabs.filter((t) => office || (t[0] !== 'pagos' && t[0] !== 'comunicacion'));
+    if (!visible.some((t) => t[0] === tab)) tab = 'resumen';
+    const goTab = (t) => { if (P.go) P.go('servicio', t); else this.setState({ tab: t }); };
+    const tabs = {}; allTabs.forEach((t) => { tabs[t[0]] = { go: () => goTab(office || (t[0] !== 'pagos' && t[0] !== 'comunicacion') ? t[0] : 'resumen') }; });
+    const TONE = { 'Recibido': 't-gray', 'En diagnóstico': 't-blue', 'Esperando autorización': 't-amber', 'Autorizado': 't-teal', 'En reparación': 't-orange', 'Listo para entrega': 't-green', 'Entregado': 't-gray', 'No autorizado': 't-red', 'Cancelado': 't-red' };
+    const flow = ['Recibido', 'En diagnóstico', 'Esperando autorización', 'Autorizado', 'En reparación', 'Listo para entrega', 'Entregado'];
+    const idx = flow.indexOf(s.status);
+    const steps = flow.map((f, i) => ({ label: f === 'Esperando autorización' ? 'Autorización' : f === 'Listo para entrega' ? 'Listo' : f, done: idx >= 0 && i < idx, cls: idx < 0 ? '' : (i < idx ? 'done' : i === idx ? 'now' : '') }));
+    const hints = { 'Recibido': 'El vehículo ingresó al taller', 'En diagnóstico': 'Revisando el vehículo', 'Esperando autorización': 'Presupuesto enviado al cliente', 'Autorizado': 'El cliente aceptó el presupuesto', 'En reparación': 'Trabajo en curso', 'Listo para entrega': 'Avisar al cliente', 'Entregado': 'Registrar la entrega', 'No autorizado': 'El cliente no aceptó', 'Cancelado': 'Se detiene el servicio' };
+    const optList = office ? Object.keys(TONE) : ['En diagnóstico', 'En reparación', 'Listo para entrega'];
+    const names = { dueno: 'Ricardo Flores', recep: 'Paola Medina', meca: 'José Luis Ramos' };
+    return {
+      standalone: !P.go,
+      roles: [['dueno', 'Dueño'], ['recep', 'Recepcionista'], ['meca', 'Mecánico']].map((r) => ({ label: r[1], cls: role === r[0] ? 'on' : '', pick: () => this.setState({ role: r[0] }) })),
+      role, rawGo: P.go, created,
+      canOffice: office,
+      status: s.status, statusTone: TONE[s.status], changed: s.changed, userName: names[role],
+      steps, tabs,
+      tabList: visible.map((t) => ({ label: t[1], cls: tab === t[0] ? 'on' : '', go: () => goTab(t[0]) })),
+      is: { resumen: tab === 'resumen', diagnostico: tab === 'diagnostico', presupuesto: tab === 'presupuesto', pagos: tab === 'pagos', comunicacion: tab === 'comunicacion', historial: tab === 'historial' },
+      history: [
+        { t: 'Presupuesto v2 compartido por WhatsApp', d: '23 nov · 18:20 · Paola Medina', c: 'or' },
+        { t: 'Presupuesto v2 creado (+ líquido de frenos y soporte de motor)', d: '23 nov · 17:55 · Ricardo Flores', c: 'or' },
+        { t: 'Fotografías agregadas (3)', d: '23 nov · 16:40 · José Luis Ramos', c: 'bl' },
+        { t: 'Estado: En reparación', d: '23 nov · 10:05 · José Luis Ramos', c: 'bl' },
+        { t: 'Anticipo registrado · $1,000 en efectivo', d: '22 nov · 19:10 · Paola Medina', c: 'gr' },
+        { t: 'Presupuesto v1 autorizado por WhatsApp', d: '22 nov · 18:45 · registrado por Paola Medina', c: 'gr' },
+        { t: 'Diagnóstico agregado', d: '22 nov · 13:30 · José Luis Ramos', c: 'bl' },
+        { t: 'Servicio creado · llegó sin cita', d: '22 nov · 09:12 · Paola Medina', c: '' }
+      ],
+      openStatus: () => this.setState({ statusOpen: true }),
+      closeStatus: () => this.setState({ statusOpen: false }),
+      statusOpen: s.statusOpen,
+      statusOpts: optList.map((k) => ({ label: k, tone: TONE[k], hint: hints[k], ring: s.status === k ? 'border-color: #FF7A1A' : '', pick: () => this.setState({ status: k, changed: true, statusOpen: false, toast: 'Simulación: estado cambiado a «' + k + '». No se guardó.' }) })),
+      toList: (e) => { e.preventDefault(); if (P.go) P.go('servicios'); },
+      toCar: () => { if (P.go) P.go('vehiculo', 'detalle'); else this.setState({ toast: 'En el prototipo principal esto abre el vehículo.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel del taller</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Rol simulado:</span>
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button class="chip {{ r.cls }}" onClick="{{ r.pick }}">{{ r.label }}</button></sc-for>
+    </div>
+  </sc-if>
+
+  <div class="head">
+    <div class="head-t">
+      <span class="faint">Martes 24 de noviembre</span>
+      <h1>Buenos días, {{ name }}</h1>
+    </div>
+    <sc-if value="{{ canOperate }}" hint-placeholder-val="{{ true }}">
+      <div class="actions">
+        <button class="btn btn-p" onClick="{{ nav.nuevoServicio }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nuevo servicio</button>
+        <button class="btn btn-s" onClick="{{ nav.nuevaCita }}">Nueva cita</button>
+        <button class="btn btn-s" onClick="{{ nav.nuevoCliente }}">Nuevo cliente</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ isMeca }}" hint-placeholder-val="{{ false }}">
+    <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v5h1"></path></svg>
+      <div><b>Vista de mecánico</b>Puedes ver todos los servicios, actualizar su estado y agregar notas y fotos. Los presupuestos y pagos los maneja recepción.</div></div>
+  </sc-if>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: clamp(10px, 2cqi, 24px); align-items: stretch">
+    <sc-if value="{{ canOperate }}" hint-placeholder-val="{{ true }}">
+      <button style="display: flex; flex-direction: column; gap: clamp(4px, 0.9cqi, 10px); padding: clamp(14px, 2.4cqi, 28px) clamp(14px, 2.6cqi, 30px); background: #1B1F25; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #2C3138; border-radius: 16px; color: #F4F5F6; text-align: left; font: inherit; cursor: pointer; min-height: 44px" onClick="{{ nav.agenda }}"><span style="font-size: clamp(13px, 1.4cqi, 16px); color: #C3C8D0">Citas de hoy</span><span class="num" style="font: 800 clamp(26px, 4.4cqi, 50px)/1.05 Inter, sans-serif; color: #F5A93B; letter-spacing: -0.5px">03</span><span style="font-size: clamp(12px, 1.3cqi, 15px); color: #B3B9C2">2 vehículos por recibir</span></button>
+    </sc-if>
+    <button style="display: flex; flex-direction: column; gap: clamp(4px, 0.9cqi, 10px); padding: clamp(14px, 2.4cqi, 28px) clamp(14px, 2.6cqi, 30px); background: #1B1F25; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #2C3138; border-radius: 16px; color: #F4F5F6; text-align: left; font: inherit; cursor: pointer; min-height: 44px" onClick="{{ nav.servicios }}"><span style="font-size: clamp(13px, 1.4cqi, 16px); color: #C3C8D0">En proceso</span><span class="num" style="font: 800 clamp(26px, 4.4cqi, 50px)/1.05 Inter, sans-serif; color: #6E9CFF; letter-spacing: -0.5px">04</span><span style="font-size: clamp(12px, 1.3cqi, 15px); color: #B3B9C2">Servicios activos</span></button>
+    <button style="display: flex; flex-direction: column; gap: clamp(4px, 0.9cqi, 10px); padding: clamp(14px, 2.4cqi, 28px) clamp(14px, 2.6cqi, 30px); background: #1B1F25; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #2C3138; border-radius: 16px; color: #F4F5F6; text-align: left; font: inherit; cursor: pointer; min-height: 44px" onClick="{{ nav.servicios }}"><span style="font-size: clamp(13px, 1.4cqi, 16px); color: #C3C8D0">Listos para entrega</span><span class="num" style="font: 800 clamp(26px, 4.4cqi, 50px)/1.05 Inter, sans-serif; color: #6FD3A0; letter-spacing: -0.5px">02</span><span style="font-size: clamp(12px, 1.3cqi, 15px); color: #B3B9C2">Clientes por avisar</span></button>
+    <sc-if value="{{ canOperate }}" hint-placeholder-val="{{ true }}">
+      <button style="display: flex; flex-direction: column; gap: clamp(4px, 0.9cqi, 10px); padding: clamp(14px, 2.4cqi, 28px) clamp(14px, 2.6cqi, 30px); background: #1B1F25; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #2C3138; border-radius: 16px; color: #F4F5F6; text-align: left; font: inherit; cursor: pointer; min-height: 44px" onClick="{{ nav.servicios }}"><span style="font-size: clamp(13px, 1.4cqi, 16px); color: #C3C8D0">Saldo pendiente</span><span class="num" style="font: 800 clamp(26px, 4.4cqi, 50px)/1.05 Inter, sans-serif; color: #F2896B; letter-spacing: -0.5px">$4,850</span><span style="font-size: clamp(12px, 1.3cqi, 15px); color: #B3B9C2">En 3 servicios</span></button>
+    </sc-if>
+  </div>
+
+  <div class="two">
+    <div style="background: #1B1F25; border: 1px solid #2C3138; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 22px 24px; border-bottom: 1px solid #2C3138">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font: 700 20px Inter, sans-serif; letter-spacing: -0.3px">Servicios recientes</h3><span style="font-size: 14px; color: #B3B9C2">Seguimiento de los vehículos en el taller</span></div>
+        <a href="#" onClick="{{ nav.serviciosL }}" style="color: #F5A93B; font: 700 15px Inter, sans-serif; display: inline-flex; align-items: center; gap: 6px; min-height: 44px">Ver todos <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+      </div>
+      <sc-for list="{{ services }}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 16px 24px; border-bottom: 1px solid #2C3138">
+          <div style="display: flex; align-items: center; gap: 14px; flex: 1 1 220px; min-width: 0">
+            <div style="width: 44px; height: 44px; border-radius: 10px; background: #272C34; display: flex; align-items: center; justify-content: center; flex: 0 0 44px; color: {{ s.iconColor }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 11l1.8-4.5A2 2 0 0 1 8.7 5h6.6a2 2 0 0 1 1.9 1.5L19 11"></path><rect x="3" y="11" width="18" height="6" rx="1.5"></rect><path d="M6 17v2M18 17v2"></path><circle cx="7.5" cy="14" r="1"></circle><circle cx="16.5" cy="14" r="1"></circle></svg></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font: 700 16px Inter, sans-serif">{{ s.car }}</span><span style="font-size: 14px; color: #B3B9C2">{{ s.client }} · {{ s.plate }}</span></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end">
+            <span style="display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; font: 700 13px Inter, sans-serif; white-space: nowrap; background: {{ s.tagBg }}; color: {{ s.tagFg }}">{{ s.status }}</span>
+            <button onClick="{{ s.open }}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #3A3F47; background: transparent; color: #F4F5F6; font: 700 14px Inter, sans-serif; cursor: pointer; white-space: nowrap">Ver detalle <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="stack" style="gap: 20px">
+      <sc-if value="{{ canOperate }}" hint-placeholder-val="{{ true }}">
+        <div class="card">
+          <div class="card-t"><h3>Próximas citas</h3><button class="btn btn-g btn-sm" onClick="{{ nav.agenda }}">Agenda</button></div>
+          <div class="stack" style="gap: 10px">
+            <sc-for list="{{ appts }}" as="a" hint-placeholder-count="2">
+              <button class="appt" onClick="{{ nav.agenda }}">
+                <div class="row" style="gap: 14px; flex-wrap: nowrap; min-width: 0">
+                  <div class="num" style="font-size: 17px; font-weight: 600; width: 52px">{{ a.time }}</div>
+                  <div style="min-width: 0"><div style="font-weight: 600">{{ a.client }}</div><div class="faint">{{ a.car }} · {{ a.reason }}</div></div>
+                </div>
+                <span class="faint">{{ a.day }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <div class="card">
+        <h3>Para hoy</h3>
+        <div class="stack" style="gap: 10px">
+          <div class="inset between"><div><div style="font-weight: 600">VW Jetta 2015 listo</div><div class="faint">Roberto Sánchez · avisar por WhatsApp</div></div><span class="tag t-green">Listo</span></div>
+          <div class="inset between"><div><div style="font-weight: 600">Nissan Versa 2018</div><div class="faint">Nueva versión del presupuesto sin respuesta</div></div><span class="tag t-amber">Esperando</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div class="toast" style="align-self: flex-start">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"$preview":{"width":1200,"height":1100}}'>
+class Component extends DCLogic {
+  state = { role: 'dueno', toast: '' };
+  renderVals() {
+    const role = this.props.role || this.state.role;
+    const go = this.props.go || ((scr, sub) => this.setState({ toast: 'En el prototipo principal esto abre: ' + scr + (sub ? ' › ' + sub : '') }));
+    const TONE = { 'Recibido': 't-gray', 'En diagnóstico': 't-blue', 'Esperando autorización': 't-amber', 'Autorizado': 't-teal', 'En reparación': 't-orange', 'Listo para entrega': 't-green', 'Entregado': 't-gray', 'No autorizado': 't-red', 'Cancelado': 't-red' };
+    const TAG = {
+      'En diagnóstico': ['rgba(110,156,255,.16)', '#93B4FF'], 'En reparación': ['rgba(110,156,255,.16)', '#93B4FF'],
+      'Esperando autorización': ['rgba(245,169,59,.15)', '#F5B54A'], 'Listo para entrega': ['rgba(61,214,140,.15)', '#7FD9A8']
+    };
+    const raw = [
+      ['Nissan Versa 2018', 'Juan Pérez', 'JKL-482-B', 'Esperando autorización', '#F2896B'],
+      ['Kia Rio 2020', 'Laura Díaz', 'JRS-610-F', 'En diagnóstico', '#6E9CFF'],
+      ['Chevrolet Aveo 2016', 'María López', 'HXR-903-A', 'En reparación', '#F2896B'],
+      ['VW Jetta 2015', 'Roberto Sánchez', 'JMN-337-D', 'Listo para entrega', '#6E9CFF']
+    ];
+    const services = raw.map((r) => ({ car: r[0], client: r[1], plate: r[2], status: r[3], tagBg: TAG[r[3]][0], tagFg: TAG[r[3]][1], iconColor: r[4], open: () => go('servicio', 'resumen') }));
+    const names = { dueno: 'Ricardo', recep: 'Paola', meca: 'José Luis' };
+    const roleList = [['dueno', 'Dueño'], ['recep', 'Recepcionista'], ['meca', 'Mecánico']];
+    return {
+      standalone: !this.props.role,
+      roles: roleList.map((r) => ({ label: r[1], cls: role === r[0] ? 'on' : '', pick: () => this.setState({ role: r[0] }) })),
+      name: names[role] || 'Ricardo',
+      isMeca: role === 'meca',
+      canOperate: role !== 'meca',
+      canMoney: role !== 'meca',
+      services,
+      appts: [
+        { time: '10:00', client: 'Carmen Ruiz', car: 'Ford Ranger 2017', reason: 'Revisión general', day: 'Hoy' },
+        { time: '10:00', client: 'Pedro Gómez', car: 'Nissan Sentra 2019', reason: 'Servicio de 20,000 km', day: 'Hoy' }
+      ],
+      nav: {
+        nuevoServicio: () => go('servicios', 'nuevo'),
+        nuevaCita: () => go('agenda', 'nueva'),
+        nuevoCliente: () => go('clientes', 'form'),
+        agenda: () => go('agenda'),
+        serviciosL: (e) => { e.preventDefault(); go('servicios'); },
+        servicios: () => go('servicios')
+      },
+      toast: this.state.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

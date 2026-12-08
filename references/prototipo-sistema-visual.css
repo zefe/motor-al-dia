@@ -188,9 +188,9 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 20px;color:var(--tx2)}
 .empty .ico{width:56px;height:56px;border-radius:16px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--tx3)}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--card2);border-top-color:var(--or);animation:pcspin .8s linear infinite}
-@keyframes pcspin{to{transform:rotate(360deg)} }
+@keyframes pcspin{to{transform:rotate(360deg)}}
 .skel{background:linear-gradient(90deg,#22262B,#2B3036,#22262B);background-size:200% 100%;animation:pcsk 1.3s infinite;border-radius:6px;height:14px}
-@keyframes pcsk{to{background-position:-200% 0} }
+@keyframes pcsk{to{background-position:-200% 0}}
 .overlay{position:fixed;inset:0;background:rgba(5,6,8,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(100%,480px);display:flex;flex-direction:column;gap:16px;max-height:calc(100% - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .modal.wide{width:min(100%,620px)}

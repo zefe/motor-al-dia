@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tienda de escáneres</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ isAdminPreview }}" hint-placeholder-val="{{ false }}">
+    <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg><div><b>Vista previa</b>Así ven la tienda los talleres. Solo aparecen los productos activos.</div></div>
+  </sc-if>
+
+  <sc-if value="{{ isCat }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t"><h1>Tienda de escáneres</h1><span class="muted">Equipos de diagnóstico seleccionados por Motor al Día. Consulta disponibilidad y precio por WhatsApp.</span></div>
+    </div>
+    <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v5h1"></path></svg><div>Productos y precios <b style="display: inline">ficticios de ejemplo</b>. No hay carrito ni pagos en línea.</div></div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr))">
+      <sc-for list="{{ products }}" as="p" hint-placeholder-count="5">
+        <div class="card" style="padding: 14px; gap: 12px">
+          <div class="prod-img"><span class="badge-ej">Ejemplo</span>
+            <svg width="88" height="88" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="16" y="6" width="32" height="44" rx="6"></rect><rect x="21" y="12" width="22" height="16" rx="2"></rect><circle cx="26" cy="37" r="2.5"></circle><circle cx="38" cy="37" r="2.5"></circle><path d="M28 44h8M32 50v8M26 58h12"></path></svg>
+          </div>
+          <div class="stack" style="gap: 4px"><h3>{{ p.name }}</h3><p class="muted small">{{ p.short }}</p></div>
+          <div class="between"><span class="price num">{{ p.price }}</span><span class="tag {{ p.tone }}">{{ p.avail }}</span></div>
+          <button class="btn btn-s btn-block" onClick="{{ p.open }}">Ver producto</button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDet }}" hint-placeholder-val="{{ false }}">
+    <div class="crumb"><a href="#" onClick="{{ backL }}">Tienda</a><span>›</span><span>{{ sel.name }}</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div class="stack" style="flex: 1 1 300px">
+        <div class="prod-img" style="aspect-ratio: 1"><span class="badge-ej">Ejemplo</span>
+          <svg width="180" height="180" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="16" y="6" width="32" height="44" rx="6"></rect><rect x="21" y="12" width="22" height="16" rx="2"></rect><circle cx="26" cy="37" r="2.5"></circle><circle cx="38" cy="37" r="2.5"></circle><path d="M28 44h8M32 50v8M26 58h12"></path></svg>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <div class="ph" style="aspect-ratio: 1; border-color: #FF7A1A">Frente</div><div class="ph" style="aspect-ratio: 1">Conector</div><div class="ph" style="aspect-ratio: 1">Pantalla</div><div class="ph" style="aspect-ratio: 1">Estuche</div>
+        </div>
+      </div>
+      <div class="card" style="gap: 16px; flex: 1 1 320px">
+        <span class="tag {{ sel.tone }}" style="align-self: flex-start">{{ sel.avail }}</span>
+        <h1>{{ sel.name }}</h1>
+        <span class="price num" style="font-size: 34px">{{ sel.price }}</span>
+        <p class="muted" style="white-space: pre-line">{{ sel.long }}</p>
+        <div class="inset stack" style="gap: 6px"><b>Incluye</b><span class="muted small">{{ sel.inc }}</span></div>
+        <button class="btn btn-wa btn-block" onClick="{{ ask }}" style="min-height: 52px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Consultar por WhatsApp</button>
+        <span class="faint">Abre WhatsApp con un mensaje para el equipo de Motor al Día (simulado). La compra se acuerda directamente con ellos.</span>
+        <sc-if value="{{ asked }}" hint-placeholder-val="{{ false }}"><div class="wa"><div class="wa-b">Hola, soy Ricardo de Taller Mecánico El Pistón. Me interesa el {{ sel.name }} ({{ sel.price }}). ¿Tienen disponible?</div></div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1300}}'>
+class Component extends DCLogic {
+  state = { sel: null, asked: false };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const A = { 'Disponible': 't-green', 'Pocas piezas': 't-amber', 'Agotado': 't-red' };
+    const list = [
+      { id: 1, name: 'Escáner PX-100 OBD2', short: 'Lee y borra códigos de motor. Ideal para revisiones rápidas.', price: '$1,290', avail: 'Disponible', long: 'Escáner de bolsillo compatible con vehículos OBD2 (1996 en adelante). Lee y borra códigos de falla de motor, muestra datos en vivo y estado de monitores de emisiones.\n\nPantalla a color de 2.8" y menú en español.', inc: 'Cable OBD2 integrado, manual en español, garantía de 6 meses (ejemplo).' },
+      { id: 2, name: 'Escáner PX-500 Bluetooth', short: 'Se conecta al celular. Motor, transmisión, ABS y bolsas de aire.', price: '$4,850', avail: 'Disponible', long: 'Adaptador Bluetooth con app para Android y iPhone. Diagnóstico de motor, transmisión, ABS y SRS en las marcas más comunes en México.\n\nReportes en PDF para compartir con tus clientes.', inc: 'Adaptador, app con 1 año de actualizaciones, estuche (ejemplo).' },
+      { id: 3, name: 'Tablet de diagnóstico PX-900', short: 'Diagnóstico profesional de todos los sistemas y funciones especiales.', price: '$18,900', avail: 'Pocas piezas', long: 'Tablet de 8" para diagnóstico de todos los módulos. Funciones especiales: reinicio de servicio, purga de ABS, calibración de dirección, programación de inyectores y más.\n\nPensada para talleres con alto volumen.', inc: 'Tablet, interfaz VCI, cargador, maletín, 2 años de actualizaciones (ejemplo).' },
+      { id: 4, name: 'Escáner PX-700 ABS/SRS', short: 'Especializado en frenos ABS y bolsas de aire.', price: '$9,400', avail: 'Disponible', long: 'Escáner de mano con diagnóstico de ABS y bolsas de aire, purga de frenos y reinicio de luz de servicio.', inc: 'Escáner, cables, estuche (ejemplo).' },
+      { id: 5, name: 'Lector de códigos PX-50', short: 'Lector básico de códigos de motor.', price: '$590', avail: 'Agotado', long: 'Lector básico para leer y borrar códigos de motor en vehículos OBD2.', inc: 'Lector con cable integrado (ejemplo).' }
+    ];
+    const sel = list.find((p) => p.id === s.sel);
+    return {
+      isAdminPreview: P.role === 'admin',
+      isCat: !sel, isDet: !!sel,
+      products: list.map((p) => Object.assign({}, p, { tone: A[p.avail], open: () => this.setState({ sel: p.id, asked: false }) })),
+      sel: sel ? Object.assign({}, sel, { tone: A[sel.avail] }) : { name: '', price: '', avail: '', tone: '', long: '', inc: '' },
+      backL: (e) => { e.preventDefault(); this.setState({ sel: null }); },
+      ask: () => this.setState({ asked: true }), asked: s.asked
+    };
+  }
+}
+</script>
+</body>
+</html>

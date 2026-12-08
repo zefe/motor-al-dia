@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Servicios</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Pantalla:</span>
+      <button class="chip {{ c.lista }}" onClick="{{ to.lista }}">Lista</button>
+      <button class="chip {{ c.nuevo }}" onClick="{{ to.nuevo }}">Crear servicio</button>
+    </div>
+  </sc-if>
+
+  <!-- LISTA -->
+  <sc-if value="{{ is.lista }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t"><h1>Servicios</h1><span class="muted">{{ countLabel }}</span></div>
+      <sc-if value="{{ canCreate }}" hint-placeholder-val="{{ true }}">
+        <div class="actions"><button class="btn btn-p" onClick="{{ to.nuevo }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nuevo servicio</button></div>
+      </sc-if>
+    </div>
+    <div class="row" style="gap: 12px">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input class="inp" type="search" placeholder="Buscar por cliente, placa o vehículo" aria-label="Buscar servicio" value="{{ q }}" onChange="{{ onQ }}"></label>
+      <select class="inp" style="width: auto; flex: 0 1 200px" aria-label="Filtrar por fecha"><option>Últimos 30 días</option><option>Hoy</option><option>Esta semana</option><option>Este mes</option><option>Todo</option></select>
+    </div>
+    <div class="chips" style="flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="10"><button class="chip {{ f.cls }}" onClick="{{ f.pick }}" style="white-space: nowrap; flex: 0 0 auto">{{ f.label }}</button></sc-for>
+    </div>
+    <div class="card flat">
+      <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></div><h3 style="color: #F4F5F6">No hay servicios con estos filtros</h3><p>Prueba con otro estado o borra la búsqueda.</p><button class="btn btn-s" onClick="{{ clear }}">Quitar filtros</button></div>
+      </sc-if>
+      <sc-if value="{{ some }}" hint-placeholder-val="{{ true }}">
+        <div class="list">
+          <div class="lrow lh hide-sm"><div class="c-s" style="flex-basis: 70px">Folio</div><div class="c-main">Vehículo y cliente</div><div class="c">Motivo</div><div class="c">Estado</div><sc-if value="{{ canMoney }}" hint-placeholder-val="{{ true }}"><div class="c-s" style="text-align: right">Saldo</div></sc-if></div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+            <button class="lrow" onClick="{{ r.open }}">
+              <div class="c-s faint num" style="flex-basis: 70px">{{ r.id }}</div>
+              <div class="c-main"><span class="t1">{{ r.car }} <span class="faint" style="font-weight: 500">· {{ r.plate }}</span></span><span class="t2">{{ r.client }} · {{ r.date }}</span></div>
+              <div class="c muted small">{{ r.reason }}</div>
+              <div class="c"><span class="tag {{ r.tone }}">{{ r.status }}</span></div>
+              <sc-if value="{{ canMoney }}" hint-placeholder-val="{{ true }}"><div class="c-s num" style="text-align: right; color: {{ r.balColor }}">{{ r.balance }}</div></sc-if>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- CREAR SERVICIO -->
+  <sc-if value="{{ is.nuevo }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.listaL }}">Servicios</a><span>›</span><span>Nuevo servicio</span></div><h1>Recibir vehículo</h1></div></div>
+    <div class="card" style="max-width: 820px; width: 100%">
+      <div class="seg" role="tablist" aria-label="Tipo de ingreso">
+        <button class="{{ c.conCita }}" onClick="{{ st.conCita }}">Viene con cita</button>
+        <button class="{{ c.sinCita }}" onClick="{{ st.sinCita }}">Llegó sin cita</button>
+      </div>
+
+      <sc-if value="{{ conCita }}" hint-placeholder-val="{{ true }}">
+        <div class="form">
+          <div class="field"><label class="lbl" for="sc">Cita de hoy</label>
+            <select id="sc" class="inp"><option>10:00 · Pedro Gómez · Nissan Sentra 2019</option><option>10:00 · Carmen Ruiz · Ford Ranger 2017</option><option>16:00 · Sofía Vargas · Chevrolet Spark 2019</option></select>
+            <span class="help">Los datos del cliente, vehículo y motivo se toman de la cita.</span></div>
+          <div class="inset"><div class="kv">
+            <div><span>Cliente</span><b>Pedro Gómez Lara</b></div><div><span>Teléfono</span><b class="num">33 2290 7713</b></div>
+            <div><span>Vehículo</span><b>Nissan Sentra 2019 · JHG-774-A</b></div><div><span>Cita relacionada</span><b>Hoy 10:00</b></div>
+          </div></div>
+          <div class="field"><label class="lbl" for="sm">Motivo de ingreso</label><textarea id="sm" class="inp" style="min-height: 80px">Servicio de 20,000 km (cambio de aceite, filtros y revisión general).</textarea></div>
+          <div class="fgrid">
+            <div class="field"><label class="lbl" for="sf">Fecha y hora de recepción</label><input id="sf" class="inp" defaultValue="24/11/2026 10:05"></div>
+            <div class="field"><label class="lbl" for="sk">Kilometraje al ingresar <span class="opt">· puede esperar</span></label><input id="sk" class="inp" inputmode="numeric" defaultValue="20,340"></div>
+          </div>
+          <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v5h1"></path></svg><div>El diagnóstico y el presupuesto se agregan después, desde el detalle del servicio.</div></div>
+          <div class="formbar"><button class="btn btn-g" onClick="{{ to.lista }}">Cancelar</button><button class="btn btn-p" onClick="{{ create }}">Crear servicio</button></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ sinCita }}" hint-placeholder-val="{{ false }}">
+        <div class="steps" aria-label="Pasos">
+          <div class="step {{ stp.a }}"><div class="dot"></div>Cliente</div>
+          <div class="step {{ stp.b }}"><div class="dot"></div>Vehículo</div>
+          <div class="step {{ stp.c }}"><div class="dot"></div>Motivo</div>
+        </div>
+        <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+          <div class="form">
+            <label class="search" style="flex: 0 0 auto; display: block; width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input class="inp" placeholder="Buscar cliente por nombre o teléfono" defaultValue="33 1458" aria-label="Buscar cliente"></label>
+            <div class="inset between"><div class="row" style="gap: 12px"><div class="av">JP</div><div><div style="font-weight: 600">Juan Pérez Ramírez</div><div class="faint num">33 1458 2290 · 2 vehículos</div></div></div><span class="tag t-green">Encontrado</span></div>
+            <div class="row"><span class="faint">¿No está registrado?</span><button class="btn btn-g btn-sm">+ Registrar cliente nuevo</button></div>
+            <div class="formbar"><button class="btn btn-g" onClick="{{ to.lista }}">Cancelar</button><button class="btn btn-p" onClick="{{ next2 }}">Continuar</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+          <div class="form">
+            <span class="lbl">Vehículo de Juan Pérez Ramírez</span>
+            <div class="chips"><button class="chip" style="min-height: 48px">Nissan Versa 2018 · JKL-482-B</button><button class="chip on" style="min-height: 48px">Toyota Hilux 2020 · JTR-215-C</button><button class="chip" style="min-height: 48px">+ Registrar otro vehículo</button></div>
+            <div class="formbar"><button class="btn btn-g" onClick="{{ back1 }}">Atrás</button><button class="btn btn-p" onClick="{{ next3 }}">Continuar</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ step3 }}" hint-placeholder-val="{{ false }}">
+          <div class="form">
+            <div class="inset"><div class="kv"><div><span>Cliente</span><b>Juan Pérez Ramírez</b></div><div><span>Vehículo</span><b>Toyota Hilux 2020</b></div><div><span>Cita relacionada</span><b class="faint" style="font-weight: 500">Sin cita</b></div></div></div>
+            <div class="field"><label class="lbl" for="sm2">Motivo de ingreso</label><textarea id="sm2" class="inp" style="min-height: 80px">Golpeteo en la suspensión delantera al pasar topes.</textarea></div>
+            <div class="fgrid">
+              <div class="field"><label class="lbl" for="sf2">Fecha y hora de recepción</label><input id="sf2" class="inp" defaultValue="24/11/2026 08:15"></div>
+              <div class="field"><label class="lbl" for="sk2">Kilometraje <span class="opt">· puede esperar</span></label><input id="sk2" class="inp" inputmode="numeric" placeholder="Ej. 52,100"></div>
+            </div>
+            <div class="formbar"><button class="btn btn-g" onClick="{{ back2 }}">Atrás</button><button class="btn btn-p" onClick="{{ create }}">Crear servicio</button></div>
+          </div>
+        </sc-if>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1500}}'>
+class Component extends DCLogic {
+  state = { sub: 'lista', q: '', f: 'Todos', mode: null, step: 1, toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const role = P.role || 'dueno';
+    let sub = P.go ? (P.sub || 'lista') : s.sub;
+    const fromAppt = sub === 'nuevo-cita';
+    if (fromAppt) sub = 'nuevo';
+    const mode = s.mode || (fromAppt ? 'cita' : 'sin');
+    const nav = (x) => { this.setState({ step: 1, mode: null, toast: '' }); if (P.go) P.go('servicios', x); else this.setState({ sub: x }); };
+    const open = (tab) => { if (P.go) P.go('servicio', tab); else this.setState({ toast: 'En el prototipo principal esto abre el detalle del servicio.' }); };
+    const TONE = { 'Recibido': 't-gray', 'En diagnóstico': 't-blue', 'Esperando autorización': 't-amber', 'Autorizado': 't-teal', 'En reparación': 't-orange', 'Listo para entrega': 't-green', 'Entregado': 't-gray', 'No autorizado': 't-red', 'Cancelado': 't-red' };
+    const data = [
+      ['S-1046', 'Kia Rio 2020', 'JRS-610-F', 'Laura Díaz', 'Revisar frenos', 'En diagnóstico', '—', 'Hoy'],
+      ['S-1045', 'Nissan March 2021', 'JLM-903-K', 'Luis Ortega', 'Check engine encendido', 'Autorizado', '$2,980', 'Hoy'],
+      ['S-1044', 'Toyota Hilux 2020', 'JTR-215-C', 'Juan Pérez', 'Revisión de suspensión', 'Recibido', '—', 'Hoy'],
+      ['S-1043', 'Chevrolet Aveo 2016', 'HXR-903-A', 'María López', 'Afinación mayor', 'En reparación', '$1,850', '23 nov'],
+      ['S-1042', 'Nissan Versa 2018', 'JKL-482-B', 'Juan Pérez', 'Ruido al frenar', 'Esperando autorización', '$3,650', '22 nov'],
+      ['S-1041', 'VW Jetta 2015', 'JMN-337-D', 'Roberto Sánchez', 'Falla en aire acondicionado', 'Listo para entrega', '$1,200', '20 nov'],
+      ['S-1040', 'Honda CR-V 2019', 'JPA-118-E', 'Ana Martínez', 'Cambio de aceite y filtros', 'Entregado', '$0', '18 nov'],
+      ['S-1039', 'Ford Ranger 2017', 'JFR-552-B', 'Carmen Ruiz', 'Cambio de clutch', 'No autorizado', '—', '17 nov'],
+      ['S-1038', 'Mazda 3 2014', 'HYT-420-C', 'Luis Ortega', 'Revisión eléctrica', 'Cancelado', '—', '15 nov']
+    ];
+    const q = s.q.trim().toLowerCase();
+    const rows = data.filter((d) => (s.f === 'Todos' || d[5] === s.f) && (!q || (d[1] + ' ' + d[2] + ' ' + d[3]).toLowerCase().indexOf(q) >= 0))
+      .map((d) => ({ id: d[0], car: d[1], plate: d[2], client: d[3], reason: d[4], status: d[5], tone: TONE[d[5]], balance: d[6], date: d[7], balColor: d[6].charAt(0) === '$' && d[6] !== '$0' ? '#FF6B6B' : '#B3B9C2', open: () => open('resumen') }));
+    const states = ['Todos', 'Recibido', 'En diagnóstico', 'Esperando autorización', 'Autorizado', 'En reparación', 'Listo para entrega', 'Entregado', 'No autorizado', 'Cancelado'];
+    const step = s.step;
+    return {
+      standalone: !P.go,
+      is: { lista: sub === 'lista', nuevo: sub === 'nuevo' },
+      c: { lista: sub === 'lista' ? 'on' : '', nuevo: sub === 'nuevo' ? 'on' : '', conCita: mode === 'cita' ? 'on' : '', sinCita: mode === 'sin' ? 'on' : '' },
+      st: { conCita: () => this.setState({ mode: 'cita' }), sinCita: () => this.setState({ mode: 'sin', step: 1 }) },
+      to: { lista: () => nav('lista'), nuevo: () => nav('nuevo'), listaL: (e) => { e.preventDefault(); nav('lista'); } },
+      canCreate: role !== 'meca', canMoney: role !== 'meca',
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      filters: states.map((x) => ({ label: x, cls: s.f === x ? 'on' : '', pick: () => this.setState({ f: x }) })),
+      rows, none: rows.length === 0, some: rows.length > 0,
+      countLabel: data.length + ' servicios en los últimos 30 días',
+      clear: () => this.setState({ f: 'Todos', q: '' }),
+      conCita: mode === 'cita', sinCita: mode === 'sin',
+      step1: step === 1, step2: step === 2, step3: step === 3,
+      stp: { a: step > 1 ? 'done' : 'now', b: step > 2 ? 'done' : (step === 2 ? 'now' : ''), c: step === 3 ? 'now' : '' },
+      next2: () => this.setState({ step: 2 }), next3: () => this.setState({ step: 3 }), back1: () => this.setState({ step: 1 }), back2: () => this.setState({ step: 2 }),
+      create: () => { this.setState({ step: 1, mode: null }); open('creado'); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diagnóstico, notas y fotografías</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen" style="padding: {{ pad }}">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="head-t"><span class="faint">Servicio S-1042 · Nissan Versa 2018</span><h1>Diagnóstico, notas y fotografías</h1></div>
+  </sc-if>
+
+  <div class="alert a-or">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    <div><b>El cliente verá esta sección</b>El diagnóstico, las notas y las fotografías se muestran en el enlace privado que recibe por WhatsApp. Escribe con lenguaje claro.</div>
+  </div>
+
+  <div class="two">
+    <div class="stack" style="gap: 20px">
+      <div class="card">
+        <div class="card-t"><h3>Diagnóstico</h3><span class="faint">Editado por José Luis Ramos · 23 nov 16:45</span></div>
+        <div class="field">
+          <label class="lbl" for="dg">Lo que encontramos</label>
+          <textarea id="dg" class="inp" style="min-height: 150px">Las balatas delanteras están al 10 % y los discos tienen desgaste irregular (surcos), por eso el ruido al frenar. El líquido de frenos está contaminado. La vibración en el volante viene del soporte de motor delantero, que está roto.
+
+Recomendación: cambiar balatas, rectificar discos, cambiar líquido de frenos y reemplazar el soporte de motor.</textarea>
+        </div>
+        <div class="row" style="justify-content: flex-end"><button class="btn btn-p" onClick="{{ saveDiag }}">Guardar diagnóstico</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t"><h3>Fotografías</h3><span class="faint">{{ photoCount }}</span></div>
+        <div class="row">
+          <button class="btn btn-p" onClick="{{ addPhoto }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Tomar foto</button>
+          <button class="btn btn-s" onClick="{{ addPhoto }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg>Galería o archivos</button>
+        </div>
+        <sc-if value="{{ noPhotos }}" hint-placeholder-val="{{ false }}">
+          <div class="empty" style="border: 1px dashed #3C424A; border-radius: 12px; padding: 32px 16px">
+            <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></div>
+            <h3 style="color: #F4F5F6">Sin fotografías</h3><p>Las fotos ayudan al cliente a entender el diagnóstico y a autorizar más rápido.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasPhotos }}" hint-placeholder-val="{{ true }}">
+          <div class="photos">
+            <sc-for list="{{ photos }}" as="p" hint-placeholder-count="3">
+              <div>
+                <sc-if value="{{ p.ok }}" hint-placeholder-val="{{ true }}">
+                  <div class="ph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg><span>Foto de ejemplo</span>
+                    <button class="del" aria-label="Eliminar fotografía" onClick="{{ p.del }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg></button>
+                    <div class="cap">{{ p.cap }}</div></div>
+                </sc-if>
+                <sc-if value="{{ p.up }}" hint-placeholder-val="{{ false }}">
+                  <div class="ph up"><span class="spin"></span><span>Subiendo… {{ p.pct }} %</span><div class="bar"><i style="width: {{ p.pct }}%"></i></div></div>
+                </sc-if>
+                <sc-if value="{{ p.bad }}" hint-placeholder-val="{{ false }}">
+                  <div class="ph bad"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5h.01"></path></svg><span>No se pudo agregar.<br>Revisa tu conexión.</span>
+                    <div class="row" style="gap: 6px"><button class="btn btn-s btn-sm" onClick="{{ p.retry }}">Reintentar</button><button class="btn btn-g btn-sm" onClick="{{ p.drop }}">Quitar</button></div></div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="demo"><span class="faint">Ver estado:</span>
+          <button class="chip {{ c.none }}" onClick="{{ st.none }}">Sin fotos</button>
+          <button class="chip {{ c.some }}" onClick="{{ st.some }}">Fotos agregadas</button>
+          <button class="chip {{ c.up }}" onClick="{{ st.up }}">Carga en progreso</button>
+          <button class="chip {{ c.bad }}" onClick="{{ st.bad }}">Error al agregar</button>
+        </div>
+        <span class="faint">Simulación: no se usa la cámara ni se suben archivos reales.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t"><h3>Notas para el cliente</h3><span class="faint">{{ noteCount }}</span></div>
+      <div class="stack" style="gap: 10px">
+        <sc-for list="{{ notes }}" as="n" hint-placeholder-count="3">
+          <div class="inset stack" style="gap: 6px"><p>{{ n.text }}</p><span class="faint">{{ n.by }}</span></div>
+        </sc-for>
+      </div>
+      <div class="field">
+        <label class="lbl" for="nn">Nueva nota</label>
+        <textarea id="nn" class="inp" style="min-height: 80px" placeholder="Ej. Ya llegaron las refacciones, mañana quedan los frenos." value="{{ draft }}" onChange="{{ onDraft }}"></textarea>
+      </div>
+      <button class="btn btn-s" onClick="{{ addNote }}">Agregar nota</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ confirmDel }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Eliminar fotografía">
+      <h2>¿Eliminar esta fotografía?</h2>
+      <div class="ph" style="aspect-ratio: 16/9"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg><div class="cap">{{ delCap }}</div></div>
+      <p class="muted">También dejará de verse en el enlace del cliente. Esta acción no se puede deshacer.</p>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ cancelDel }}">Cancelar</button><button class="btn btn-d" onClick="{{ doDel }}">Sí, eliminar</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"$preview":{"width":1200,"height":1200}}'>
+class Component extends DCLogic {
+  base() { return [{ id: 1, cap: 'Balata delantera izq.', st: 'ok', pct: 100 }, { id: 2, cap: 'Disco con surcos', st: 'ok', pct: 100 }, { id: 3, cap: 'Soporte de motor roto', st: 'ok', pct: 100 }]; }
+  state = { photos: this.base(), demo: 'some', del: null, toast: '', draft: '', notes: [
+    { text: 'Recibimos el vehículo con 86,400 km. El cliente pide revisar también la vibración en el volante.', by: 'Paola Medina · 22 nov 09:15' },
+    { text: 'Encontramos el soporte de motor roto. Agregamos esta reparación al presupuesto (versión 2).', by: 'José Luis Ramos · 23 nov 16:50' }
+  ] };
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+  startUpload(id) {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      const ps = this.state.photos.map((p) => p.id === id && p.st === 'up' ? Object.assign({}, p, { pct: Math.min(100, p.pct + 20) }) : p);
+      const done = ps.find((p) => p.id === id);
+      if (done && done.pct >= 100) { done.st = 'ok'; clearInterval(this.timer); }
+      this.setState({ photos: ps });
+    }, 450);
+  }
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const embedded = !!P.role;
+    const setDemo = (d) => {
+      if (this.timer) clearInterval(this.timer);
+      const b = this.base();
+      if (d === 'none') this.setState({ demo: d, photos: [] });
+      if (d === 'some') this.setState({ demo: d, photos: b });
+      if (d === 'up') this.setState({ demo: d, photos: b.concat([{ id: 9, cap: 'Nueva foto', st: 'up', pct: 60 }]) });
+      if (d === 'bad') this.setState({ demo: d, photos: b.concat([{ id: 9, cap: 'Nueva foto', st: 'bad', pct: 0 }]) });
+    };
+    const photos = s.photos.map((p) => ({
+      cap: p.cap, pct: p.pct, ok: p.st === 'ok', up: p.st === 'up', bad: p.st === 'bad',
+      del: () => this.setState({ del: p.id }),
+      retry: () => { this.setState({ photos: this.state.photos.map((x) => x.id === p.id ? Object.assign({}, x, { st: 'up', pct: 10 }) : x) }); this.startUpload(p.id); },
+      drop: () => this.setState({ photos: this.state.photos.filter((x) => x.id !== p.id) })
+    }));
+    const delP = s.photos.find((p) => p.id === s.del);
+    const okCount = s.photos.filter((p) => p.st === 'ok').length;
+    return {
+      standalone: !embedded, pad: embedded ? '0' : '28px',
+      photos, noPhotos: s.photos.length === 0, hasPhotos: s.photos.length > 0,
+      photoCount: okCount === 1 ? '1 fotografía' : okCount + ' fotografías',
+      c: { none: s.demo === 'none' ? 'on' : '', some: s.demo === 'some' ? 'on' : '', up: s.demo === 'up' ? 'on' : '', bad: s.demo === 'bad' ? 'on' : '' },
+      st: { none: () => setDemo('none'), some: () => setDemo('some'), up: () => setDemo('up'), bad: () => setDemo('bad') },
+      addPhoto: () => { const id = Date.now(); this.setState({ photos: this.state.photos.concat([{ id, cap: 'Foto nueva (ejemplo)', st: 'up', pct: 0 }]) }); this.startUpload(id); },
+      confirmDel: !!delP, delCap: delP ? delP.cap : '',
+      cancelDel: () => this.setState({ del: null }),
+      doDel: () => this.setState({ photos: this.state.photos.filter((p) => p.id !== s.del), del: null, toast: 'Simulación: fotografía eliminada.' }),
+      notes: s.notes, noteCount: s.notes.length + ' notas',
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      addNote: () => { const t = s.draft.trim(); if (!t) return; this.setState({ draft: '', notes: s.notes.concat([{ text: t, by: 'Tú · ahora (simulación)' }]) }); },
+      saveDiag: () => this.setState({ toast: 'Simulación: diagnóstico guardado. Se verá en el enlace del cliente.' }),
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

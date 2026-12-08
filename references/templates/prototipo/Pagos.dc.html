@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pagos del servicio</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen" style="padding: {{ pad }}">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="head-t"><span class="faint">Servicio S-1042 · Nissan Versa 2018 · Juan Pérez</span><h1>Pagos</h1></div>
+  </sc-if>
+  <div class="demo"><span class="faint">Ver estado:</span>
+    <sc-for list="{{ demos }}" as="d" hint-placeholder-count="4"><button class="chip {{ d.cls }}" onClick="{{ d.pick }}">{{ d.label }}</button></sc-for>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi" style="cursor: default"><span class="l">Total del servicio</span><span class="v num">{{ total }}</span><span class="faint">Presupuesto v2</span></div>
+    <div class="kpi k-gr" style="cursor: default"><span class="l">Total pagado</span><span class="v num">{{ paid }}</span><span class="faint">{{ paidCount }}</span></div>
+    <div class="kpi {{ balCls }}" style="cursor: default"><span class="l">Saldo pendiente</span><span class="v num">{{ balance }}</span><span class="faint">{{ balNote }}</span></div>
+  </div>
+
+  <sc-if value="{{ isPaid }}" hint-placeholder-val="{{ false }}">
+    <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Servicio pagado</b>No hay saldo pendiente.</div></div>
+  </sc-if>
+  <sc-if value="{{ deliveredDebt }}" hint-placeholder-val="{{ false }}">
+    <div class="alert a-err"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>Entregado con saldo pendiente</b>El vehículo se entregó el 24 nov y quedan {{ balance }} por cobrar. El cliente se comprometió a pagar el viernes.</div></div>
+  </sc-if>
+
+  <div class="card flat">
+    <div class="card-t" style="padding: 18px 20px"><h3>Historial de pagos</h3>
+      <button class="btn btn-p" onClick="{{ openPay }}" disabled="{{ cantPay }}">Registrar pago</button></div>
+    <div class="list" style="border-top: 1px solid #30353C">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+        <div class="lrow" style="cursor: default">
+          <div class="c-main"><span class="t1">{{ r.kind }}</span><span class="t2">{{ r.date }} · {{ r.method }} · registró {{ r.by }}</span></div>
+          <div class="c muted small">{{ r.note }}</div>
+          <div class="c-s num" style="text-align: right; font-weight: 600; color: #3DD68C">{{ r.amount }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <p class="faint">Motor al Día solo registra los pagos que el taller recibe (efectivo, transferencia o terminal propia). No procesa cobros.</p>
+
+  <sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Registrar pago">
+      <div class="between"><h2>Registrar pago</h2><span class="faint">Saldo: <b class="num" style="color: #FF6B6B">{{ balance }}</b></span></div>
+      <div class="form">
+        <div class="field"><label class="lbl" for="pi">Importe</label>
+          <input id="pi" class="inp num {{ overCls }}" inputmode="decimal" value="{{ amt }}" onChange="{{ onAmt }}" style="font-size: 22px">
+          <div class="row" style="gap: 6px"><button class="chip" onClick="{{ fillAll }}">Liquidar saldo</button><button class="chip" onClick="{{ fillHalf }}">Mitad</button></div>
+        </div>
+        <sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>El importe es mayor que el saldo</b>El saldo pendiente es {{ balance }}. Revisa la cantidad antes de guardar.</div></div>
+        </sc-if>
+        <div class="fgrid">
+          <div class="field"><label class="lbl" for="pf">Fecha</label><input id="pf" class="inp" defaultValue="24/11/2026"></div>
+          <div class="field"><label class="lbl" for="pm">Método de pago</label><select id="pm" class="inp"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta (terminal del taller)</option></select></div>
+        </div>
+        <div class="field"><label class="lbl" for="pn">Nota <span class="opt">· opcional</span></label><input id="pn" class="inp" placeholder="Ej. Pagó su esposa en mostrador"></div>
+      </div>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closePay }}">Cancelar</button><button class="btn btn-p" onClick="{{ savePay }}" disabled="{{ over }}">Guardar pago</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"$preview":{"width":1200,"height":1200}}'>
+class Component extends DCLogic {
+  state = { demo: 'anticipo', extra: [], payOpen: false, amt: '1,000', toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const fmt = (n) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const TOTAL = 4650;
+    const base = {
+      anticipo: [['Anticipo', '22 nov', 'Efectivo', 'Paola Medina', 1000, 'Al dejar el vehículo']],
+      parcial: [['Anticipo', '22 nov', 'Efectivo', 'Paola Medina', 1000, 'Al dejar el vehículo'], ['Pago parcial', '24 nov', 'Transferencia', 'Ricardo Flores', 2000, 'Al autorizar la v2']],
+      pagado: [['Anticipo', '22 nov', 'Efectivo', 'Paola Medina', 1000, 'Al dejar el vehículo'], ['Pago parcial', '24 nov', 'Transferencia', 'Ricardo Flores', 2000, ''], ['Liquidación', '25 nov', 'Tarjeta (terminal)', 'Paola Medina', 1650, 'Al recoger']],
+      entregado: [['Anticipo', '22 nov', 'Efectivo', 'Paola Medina', 1000, 'Al dejar el vehículo'], ['Pago parcial', '24 nov', 'Efectivo', 'Paola Medina', 3000, 'Al recoger']]
+    }[s.demo];
+    const all = s.extra.concat(base);
+    const paidN = all.reduce((n, r) => n + r[4], 0);
+    const bal = Math.max(0, TOTAL - paidN);
+    const amtN = parseFloat(String(s.amt).replace(/[$,\s]/g, '')) || 0;
+    const over = amtN > bal + 0.001;
+    const demos = [['anticipo', 'Anticipo registrado'], ['parcial', 'Pago parcial'], ['pagado', 'Servicio pagado'], ['entregado', 'Entregado con saldo']];
+    return {
+      standalone: !P.role, pad: P.role ? '0' : '28px',
+      demos: demos.map((d) => ({ label: d[1], cls: s.demo === d[0] ? 'on' : '', pick: () => this.setState({ demo: d[0], extra: [], payOpen: false }) })),
+      total: fmt(TOTAL), paid: fmt(paidN), balance: fmt(bal),
+      paidCount: all.length === 1 ? '1 pago registrado' : all.length + ' pagos registrados',
+      balCls: bal > 0 ? 'k-rd' : 'k-gr', balNote: bal > 0 ? (s.demo === 'entregado' ? 'Vehículo ya entregado' : 'Por cobrar') : 'Sin adeudo',
+      isPaid: bal === 0, deliveredDebt: s.demo === 'entregado' && bal > 0,
+      rows: all.map((r) => ({ kind: r[0], date: r[1], method: r[2], by: r[3], amount: fmt(r[4]), note: r[5] })),
+      cantPay: bal === 0,
+      payOpen: s.payOpen, openPay: () => this.setState({ payOpen: true, amt: bal >= 1000 ? '1,000' : String(bal) }), closePay: () => this.setState({ payOpen: false }),
+      amt: s.amt, onAmt: (e) => this.setState({ amt: e.target.value }),
+      fillAll: () => this.setState({ amt: bal.toLocaleString('es-MX') }), fillHalf: () => this.setState({ amt: Math.round(bal / 2).toLocaleString('es-MX') }),
+      over, overCls: over ? 'bad' : '',
+      savePay: () => { if (over || amtN <= 0) return; this.setState({ payOpen: false, extra: [['Pago', '24 nov', 'Efectivo', 'Tú (simulación)', amtN, 'No se guardó']].concat(s.extra), toast: 'Simulación: pago registrado. No se procesó ningún cobro.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

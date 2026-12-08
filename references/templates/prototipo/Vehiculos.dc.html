@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vehículos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Pantalla:</span>
+      <button class="chip {{ c.detalle }}" onClick="{{ to.detalle }}">Detalle e historial</button>
+      <button class="chip {{ c.form }}" onClick="{{ to.form }}">Registrar / editar</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.detalle }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t">
+        <div class="crumb"><a href="#" onClick="{{ toClient }}">Juan Pérez Ramírez</a><span>›</span><span>Nissan Versa 2018</span></div>
+        <h1>Nissan Versa 2018</h1>
+        <div class="row"><span class="tag t-gray">JKL-482-B</span><span class="faint">86,400 km · Gris plata</span></div>
+      </div>
+      <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+        <div class="actions"><button class="btn btn-s" onClick="{{ to.form }}">Editar vehículo</button><button class="btn btn-p" onClick="{{ newService }}">Nuevo servicio</button></div>
+      </sc-if>
+    </div>
+
+    <div class="two">
+      <div class="stack" style="gap: 20px">
+        <div class="card" style="border-color: rgba(255,122,26,.45)">
+          <div class="card-t"><h3>Servicio actual</h3><span class="tag t-amber">Esperando autorización</span></div>
+          <div class="kv"><div><span>Folio</span><b>S-1042</b></div><div><span>Motivo</span><b>Ruido al frenar y vibración</b></div><div><span>Recibido</span><b>22 nov 2026</b></div>
+            <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><div><span>Presupuesto v2</span><b class="num">$4,650</b></div></sc-if></div>
+          <button class="btn btn-s" style="align-self: flex-start" onClick="{{ openService }}">Abrir servicio</button>
+        </div>
+
+        <div class="card flat">
+          <div class="card-t" style="padding: 18px 20px"><h3>Historial de servicios</h3>
+            <div class="demo" style="padding: 6px 10px"><span class="faint">Ver estado:</span><button class="chip {{ c.hFull }}" onClick="{{ st.hFull }}">Con historial</button><button class="chip {{ c.hNone }}" onClick="{{ st.hNone }}">Sin historial</button></div>
+          </div>
+          <sc-if value="{{ noHist }}" hint-placeholder-val="{{ false }}">
+            <div class="empty" style="border-top: 1px solid #30353C">
+              <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+              <h3 style="color: #F4F5F6">Este vehículo aún no tiene servicios</h3>
+              <p>Cuando se entregue su primer servicio aparecerá aquí con fecha, motivo y total.</p>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasHist }}" hint-placeholder-val="{{ true }}">
+            <div class="list" style="border-top: 1px solid #30353C">
+              <div class="lrow lh hide-sm"><div class="c-s">Fecha</div><div class="c-main">Motivo</div><div class="c-s">Estado</div><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><div class="c-s" style="text-align: right">Total</div><div class="c-s" style="text-align: right">Saldo</div></sc-if></div>
+              <sc-for list="{{ hist }}" as="h" hint-placeholder-count="4">
+                <button class="lrow" onClick="{{ openService }}">
+                  <div class="c-s faint">{{ h.date }}</div>
+                  <div class="c-main"><span class="t1">{{ h.reason }}</span><span class="t2">{{ h.km }}</span></div>
+                  <div class="c-s"><span class="tag {{ h.tone }}">{{ h.status }}</span></div>
+                  <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+                    <div class="c-s num" style="text-align: right">{{ h.total }}</div>
+                    <div class="c-s num" style="text-align: right; color: {{ h.balColor }}">{{ h.balance }}</div>
+                  </sc-if>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div class="stack" style="gap: 20px">
+        <div class="card">
+          <h3>Datos del vehículo</h3>
+          <div class="kv" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+            <div><span>Marca</span><b>Nissan</b></div><div><span>Modelo</span><b>Versa Advance</b></div>
+            <div><span>Año</span><b>2018</b></div><div><span>Placas</span><b>JKL-482-B</b></div>
+            <div><span>Kilometraje</span><b class="num">86,400 km</b></div><div><span>VIN</span><b class="faint" style="font-weight: 500">Sin capturar</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Propietario</h3>
+          <div class="row" style="gap: 12px"><div class="av">JP</div><div><div style="font-weight: 600">Juan Pérez Ramírez</div><div class="faint num">33 1458 2290</div></div></div>
+          <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><button class="btn btn-s btn-sm" style="align-self: flex-start" onClick="{{ toClient }}">Ver cliente</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ is.form }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ toClient }}">Juan Pérez Ramírez</a><span>›</span><span>Agregar vehículo</span></div><h1>Registrar vehículo</h1></div></div>
+    <div class="card" style="max-width: 760px; width: 100%">
+      <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8h.01M11 12h1v5h1"></path></svg><div><b>Captura lo básico ahora</b>Los campos marcados como «puede esperar» se pueden completar después, por ejemplo cuando el vehículo ya está en el taller.</div></div>
+      <div class="form">
+        <div class="fgrid">
+          <div class="field full"><label class="lbl" for="vo">Cliente propietario</label>
+            <select id="vo" class="inp"><option>Juan Pérez Ramírez · 33 1458 2290</option><option>María López Gutiérrez · 33 2087 6614</option><option>+ Registrar cliente nuevo</option></select></div>
+          <div class="field"><label class="lbl" for="vm">Marca</label><input id="vm" class="inp" defaultValue="Toyota"></div>
+          <div class="field"><label class="lbl" for="vmo">Modelo</label><input id="vmo" class="inp" defaultValue="Hilux"></div>
+          <div class="field"><label class="lbl" for="va">Año</label><input id="va" class="inp" inputmode="numeric" defaultValue="2020"></div>
+          <div class="field"><label class="lbl" for="vp">Placas</label><input id="vp" class="inp" defaultValue="JTR-215-C" style="text-transform: uppercase"></div>
+          <div class="field"><label class="lbl" for="vk">Kilometraje <span class="opt">· puede esperar</span></label><input id="vk" class="inp" inputmode="numeric" placeholder="Ej. 52,100"></div>
+          <div class="field"><label class="lbl" for="vv">VIN <span class="opt">· opcional</span></label><input id="vv" class="inp" placeholder="17 caracteres" style="text-transform: uppercase"><span class="help">Está en la tarjeta de circulación o en el parabrisas.</span></div>
+        </div>
+        <div class="formbar">
+          <button class="btn btn-g" onClick="{{ to.detalle }}">Cancelar</button>
+          <button class="btn btn-p" onClick="{{ save }}">Guardar vehículo</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1100}}'>
+class Component extends DCLogic {
+  state = { sub: 'detalle', hist: 'full', toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const role = P.role || 'dueno';
+    const sub = P.go ? (P.sub || 'detalle') : s.sub;
+    const nav = (x) => { if (P.go) P.go('vehiculo', x); else this.setState({ sub: x, toast: '' }); };
+    const ext = (scr, sub2) => { if (P.go) P.go(scr, sub2); else this.setState({ toast: 'En el prototipo principal esto abre: ' + scr }); };
+    const TONE = { 'Entregado': 't-gray', 'Cancelado': 't-red', 'No autorizado': 't-red' };
+    const hist = [
+      ['12 jun 2026', 'Afinación menor', '78,900 km', 'Entregado', '$1,650', '$0'],
+      ['03 feb 2026', 'Cambio de llantas delanteras', '71,200 km', 'Entregado', '$3,980', '$500'],
+      ['15 oct 2025', 'Cambio de amortiguadores', '64,800 km', 'No autorizado', '—', '—'],
+      ['28 may 2025', 'Servicio de 60,000 km', '60,150 km', 'Entregado', '$2,890', '$0']
+    ].map((h) => ({ date: h[0], reason: h[1], km: h[2], status: h[3], tone: TONE[h[3]], total: h[4], balance: h[5], balColor: h[5] !== '$0' && h[5] !== '—' ? '#FF6B6B' : '#B3B9C2' }));
+    return {
+      standalone: !P.go,
+      is: { detalle: sub === 'detalle', form: sub === 'form' },
+      c: { detalle: sub === 'detalle' ? 'on' : '', form: sub === 'form' ? 'on' : '', hFull: s.hist === 'full' ? 'on' : '', hNone: s.hist === 'none' ? 'on' : '' },
+      st: { hFull: () => this.setState({ hist: 'full' }), hNone: () => this.setState({ hist: 'none' }) },
+      to: { detalle: () => nav('detalle'), form: () => nav('form') },
+      canEdit: role !== 'meca',
+      hist, noHist: s.hist === 'none', hasHist: s.hist !== 'none',
+      toClient: (e) => { if (e && e.preventDefault) e.preventDefault(); ext('clientes', 'detalle'); },
+      newService: () => ext('servicios', 'nuevo'),
+      openService: () => ext('servicio', 'resumen'),
+      save: () => { this.setState({ toast: 'Simulación: vehículo guardado sin enviar datos.' }); nav('detalle'); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

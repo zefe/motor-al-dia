@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administrador de la plataforma</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Pantalla:</span>
+      <button class="chip {{ c.inicio }}" onClick="{{ to.inicio }}">Inicio</button>
+      <button class="chip {{ c.talleres }}" onClick="{{ to.talleres }}">Talleres</button>
+      <button class="chip {{ c.taller }}" onClick="{{ to.nuevoTaller }}">Registrar taller</button>
+      <button class="chip {{ c.productos }}" onClick="{{ to.productos }}">Productos</button>
+      <button class="chip {{ c.producto }}" onClick="{{ to.producto }}">Editar producto</button>
+    </div>
+  </sc-if>
+
+  <!-- INICIO -->
+  <sc-if value="{{ is.inicio }}" hint-placeholder-val="{{ true }}">
+    <div class="head-t"><span class="faint">Motor al Día · administración</span><h1>Hola, equipo Motor al Día</h1></div>
+    <div class="kpis">
+      <button class="kpi k-or" onClick="{{ to.talleres }}"><span class="v num">{{ shopTotal }}</span><span class="l">Talleres registrados</span></button>
+      <button class="kpi k-gr" onClick="{{ to.talleres }}"><span class="v num">{{ shopActive }}</span><span class="l">Talleres activos</span></button>
+      <button class="kpi k-am" onClick="{{ to.talleres }}"><span class="v num">{{ shopPending }}</span><span class="l">Esperando confirmación del dueño</span></button>
+      <button class="kpi k-bl" onClick="{{ to.productos }}"><span class="v num">{{ activeProducts }}</span><span class="l">Productos activos en la tienda</span></button>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Talleres</h3><p class="muted">Registra talleres y a sus dueños. Al registrar, el dueño recibe un correo de confirmación. Desde aquí también activas o desactivas su acceso.</p><div class="row"><button class="btn btn-p" onClick="{{ to.nuevoTaller }}">Registrar taller</button><button class="btn btn-s" onClick="{{ to.talleres }}">Ver talleres</button></div></div>
+      <div class="card"><h3>Tienda de escáneres</h3><p class="muted">Publica, edita o pausa los escáneres que ven los talleres en la tienda.</p><div class="row"><button class="btn btn-p" onClick="{{ to.producto }}">Nuevo producto</button><button class="btn btn-s" onClick="{{ to.productos }}">Ver productos</button></div></div>
+    </div>
+  </sc-if>
+
+  <!-- TALLERES -->
+  <sc-if value="{{ is.talleres }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><h1>Talleres</h1><span class="muted">{{ shopSummary }}</span></div><div class="actions"><button class="btn btn-p" onClick="{{ to.nuevoTaller }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Registrar taller</button></div></div>
+    <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><div><b>Solo el administrador de la plataforma</b>Únicamente Motor al Día puede registrar talleres y activar o desactivar el acceso de sus dueños.</div></div>
+    <div class="row" style="gap: 12px">
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input class="inp" type="search" placeholder="Buscar taller, dueño o ciudad" value="{{ q }}" onChange="{{ onQ }}" aria-label="Buscar taller"></label>
+      <div class="chips"><sc-for list="{{ shopFilters }}" as="f" hint-placeholder-count="4"><button class="chip {{ f.cls }}" onClick="{{ f.pick }}">{{ f.label }}</button></sc-for></div>
+    </div>
+    <div class="card flat"><div class="list">
+      <div class="lrow lh hide-sm"><div class="c-main">Taller</div><div class="c">Dueño</div><div class="c">Contacto</div><div class="c" style="flex: 1 1 230px; min-width: 230px">Estado</div><div class="c-end" style="width: 250px"></div></div>
+      <sc-for list="{{ shops }}" as="t" hint-placeholder-count="6">
+        <div class="lrow" style="cursor: default">
+          <div class="c-main"><span class="t1">{{ t.name }}</span><span class="t2">{{ t.city }} · desde {{ t.since }}</span></div>
+          <div class="c">{{ t.owner }}</div>
+          <div class="c small"><div style="overflow-wrap: anywhere">{{ t.email }}</div><div class="faint num">{{ t.phone }}</div></div>
+          <div class="c" style="flex: 1 1 230px; min-width: 230px"><span class="tag {{ t.tone }}">{{ t.status }}</span><sc-if value="{{ t.pending }}" hint-placeholder-val="{{ false }}"><div class="faint" style="margin-top: 4px">{{ t.sentNote }}</div></sc-if></div>
+          <div class="c-end" style="flex-wrap: wrap; justify-content: flex-end">
+            <button class="btn btn-s btn-sm" onClick="{{ t.edit }}">Editar</button>
+            <sc-if value="{{ t.active }}" hint-placeholder-val="{{ true }}"><button class="btn btn-d btn-sm" onClick="{{ t.askOff }}">Desactivar</button></sc-if>
+            <sc-if value="{{ t.inactive }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ok btn-sm" onClick="{{ t.askOn }}">Activar</button></sc-if>
+            <sc-if value="{{ t.pending }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g btn-sm" onClick="{{ t.resend }}">Reenviar correo</button></sc-if>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noShops }}" hint-placeholder-val="{{ false }}"><div class="empty"><h3 style="color: #F4F5F6">Sin resultados</h3><p>Prueba con otro nombre o quita el filtro.</p></div></sc-if>
+    </div></div>
+  </sc-if>
+
+  <!-- REGISTRAR / EDITAR TALLER -->
+  <sc-if value="{{ is.taller }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.talleresL }}">Talleres</a><span>›</span><span>{{ tFormTitle }}</span></div><h1>{{ tFormTitle }}</h1></div></div>
+    <sc-if value="{{ tDone }}" hint-placeholder-val="{{ false }}">
+      <div class="two">
+        <div class="card">
+          <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Taller registrado (simulación)</b>{{ doneShop }} quedó como «Pendiente de confirmación». Se envió el correo de confirmación a <b style="display: inline">{{ doneEmail }}</b>.</div></div>
+          <div class="tl">
+            <div class="tl-i"><div class="tl-d gr"></div><div><div style="font-weight: 600">Taller y cuenta del dueño creados</div><div class="faint">Ahora · Equipo Motor al Día</div></div></div>
+            <div class="tl-i"><div class="tl-d or"></div><div><div style="font-weight: 600">Correo de confirmación enviado</div><div class="faint">El enlace vence en 48 horas</div></div></div>
+            <div class="tl-i"><div class="tl-d"></div><div><div style="font-weight: 600; color: #B3B9C2">El dueño confirma y crea su contraseña</div><div class="faint">Entonces el taller cambia a «Activo»</div></div></div>
+          </div>
+          <div class="actions"><button class="btn btn-p" onClick="{{ to.talleres }}">Ver talleres</button><button class="btn btn-s" onClick="{{ to.nuevoTaller }}">Registrar otro</button></div>
+        </div>
+        <div class="stack">
+          <span class="lbl">Vista previa del correo</span>
+          <div style="background: #F4F5F7; border-radius: 14px; padding: 24px; color: #1C1F23; display: flex; flex-direction: column; gap: 14px; font-family: Inter, sans-serif">
+            <div style="font-size: 13px; color: #5B6270">De: Motor al Día &lt;no-responder@motoraldia.mx&gt;<br>Para: {{ doneEmail }}<br>Asunto: <b style="color: #1C1F23">Confirma tu cuenta de Motor al Día</b></div>
+            <div style="height: 1px; background: #DADDE2"></div>
+            <div style="font: italic 700 22px Poppins, sans-serif"><span>Motor</span> <span style="color: #E8640A">al Día</span></div>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55">Hola {{ doneFirst }}:</p>
+            <p style="margin: 0; font-size: 15px; line-height: 1.55">Registramos <b>{{ doneShop }}</b> en Motor al Día y te dimos de alta como dueño. Confirma tu correo y crea tu contraseña para empezar.</p>
+            <span style="align-self: flex-start; background: #FF7A1A; color: #1A0E03; font-weight: 600; padding: 12px 20px; border-radius: 10px">Confirmar mi cuenta</span>
+            <p style="margin: 0; font-size: 13px; color: #5B6270; line-height: 1.5">El enlace vence en 48 horas. Si no esperabas este correo, ignóralo.</p>
+          </div>
+          <span class="faint">Simulación: en el prototipo no se envía ningún correo.</span>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ tEditing }}" hint-placeholder-val="{{ true }}">
+      <div class="card" style="max-width: 760px; width: 100%"><div class="form">
+        <sc-if value="{{ tHasErr }}" hint-placeholder-val="{{ false }}"><div class="alert a-err"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>Revisa los datos</b>Completa los campos marcados para continuar.</div></div></sc-if>
+        <div class="fgrid">
+          <div class="field full"><label class="lbl" for="tn">Nombre del taller</label><input id="tn" class="inp {{ tNameCls }}" value="{{ tName }}" onChange="{{ onTName }}" placeholder="Ej. Taller Mecánico El Pistón"><sc-if value="{{ tNameErr }}" hint-placeholder-val="{{ false }}"><span class="err">Escribe el nombre del taller.</span></sc-if></div>
+          <div class="field"><label class="lbl" for="to">Nombre del dueño</label><input id="to" class="inp {{ tOwnerCls }}" value="{{ tOwner }}" onChange="{{ onTOwner }}" placeholder="Nombre y apellidos"><sc-if value="{{ tOwnerErr }}" hint-placeholder-val="{{ false }}"><span class="err">Escribe el nombre del dueño.</span></sc-if></div>
+          <div class="field"><label class="lbl" for="te">Correo del dueño</label><input id="te" class="inp {{ tEmailCls }}" type="email" inputmode="email" value="{{ tEmail }}" onChange="{{ onTEmail }}" placeholder="correo@taller.mx"><sc-if value="{{ tEmailErr }}" hint-placeholder-val="{{ false }}"><span class="err">{{ tEmailErr }}</span></sc-if><sc-if value="{{ tEmailOk }}" hint-placeholder-val="{{ true }}"><span class="help">Aquí llegará el correo de confirmación.</span></sc-if></div>
+          <div class="field"><label class="lbl" for="tp">Teléfono</label><input id="tp" class="inp" type="tel" inputmode="tel" value="{{ tPhone }}" onChange="{{ onTPhone }}" placeholder="10 dígitos"></div>
+          <div class="field"><label class="lbl" for="tl">Ubicación</label><input id="tl" class="inp" value="{{ tCity }}" onChange="{{ onTCity }}" placeholder="Municipio, estado"></div>
+          <div class="field full"><span class="lbl">Estado</span><div class="inp" style="display: flex; align-items: center"><span class="tag {{ tStatusTone }}">{{ tStatusLabel }}</span></div><span class="help">{{ tStatusHelp }}</span></div>
+        </div>
+        <sc-if value="{{ tIsNew }}" hint-placeholder-val="{{ true }}">
+          <div class="alert a-or"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"></rect><path d="M3.5 6.5l8.5 6.5 8.5-6.5"></path></svg><div><b>Se enviará un correo de confirmación</b>El dueño recibirá un enlace para confirmar su correo y crear su contraseña. Vence en 48 horas; puedes reenviarlo desde la lista de talleres.</div></div>
+        </sc-if>
+        <sc-if value="{{ tEmailChanged }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>Cambiaste el correo del dueño</b>Enviaremos una nueva confirmación al correo nuevo. Hasta que la confirme, seguirá entrando con el correo anterior.</div></div>
+        </sc-if>
+        <div class="formbar"><button class="btn btn-g" onClick="{{ to.talleres }}">Cancelar</button><button class="btn btn-p" onClick="{{ saveShop }}">{{ tSaveLabel }}</button></div>
+      </div></div>
+    </sc-if>
+  </sc-if>
+
+  <!-- PRODUCTOS -->
+  <sc-if value="{{ is.productos }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><h1>Productos de la tienda</h1><span class="muted">{{ activeProducts }} activos · los inactivos no se muestran a los talleres</span></div><div class="actions"><button class="btn btn-s" onClick="{{ previewStore }}">Vista previa de la tienda</button><button class="btn btn-p" onClick="{{ to.producto }}">Nuevo producto</button></div></div>
+    <div class="card flat"><div class="list">
+      <div class="lrow lh hide-sm"><div class="c-main">Producto</div><div class="c-s">Precio</div><div class="c">Disponibilidad</div><div class="c-s">Publicado</div><div class="c-end" style="width: 70px"></div></div>
+      <sc-for list="{{ prods }}" as="p" hint-placeholder-count="5">
+        <div class="lrow" style="cursor: default">
+          <div class="c-main" style="flex-direction: row; gap: 12px; align-items: center"><div class="prod-img" style="width: 56px; aspect-ratio: 1; flex: 0 0 56px; border-radius: 8px"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="16" y="6" width="32" height="44" rx="6"></rect><rect x="21" y="12" width="22" height="16" rx="2"></rect></svg></div><div style="min-width: 0"><div class="t1">{{ p.name }}</div><div class="t2">{{ p.photos }} fotos · ejemplo</div></div></div>
+          <div class="c-s num">{{ p.price }}</div>
+          <div class="c"><span class="tag {{ p.tone }}">{{ p.avail }}</span></div>
+          <div class="c-s"><label class="check" style="min-height: 36px"><input type="checkbox" checked="{{ p.active }}" onChange="{{ p.toggle }}" aria-label="Producto activo"><span class="small">{{ p.activeLabel }}</span></label></div>
+          <div class="c-end"><button class="btn btn-s btn-sm" onClick="{{ to.producto }}">Editar</button></div>
+        </div>
+      </sc-for>
+    </div></div>
+  </sc-if>
+
+  <!-- CREAR / EDITAR PRODUCTO -->
+  <sc-if value="{{ is.producto }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.productosL }}">Productos</a><span>›</span><span>Editar producto</span></div><h1>Editar producto</h1></div></div>
+    <div class="two">
+      <div class="card"><div class="form">
+        <div class="field"><label class="lbl" for="pn">Nombre</label><input id="pn" class="inp" value="{{ pName }}" onChange="{{ onPName }}"></div>
+        <div class="field"><label class="lbl" for="pd">Descripción</label><textarea id="pd" class="inp" value="{{ pDesc }}" onChange="{{ onPDesc }}"></textarea></div>
+        <div class="fgrid">
+          <div class="field"><label class="lbl" for="pp">Precio (MXN)</label><input id="pp" class="inp num" inputmode="decimal" value="{{ pPrice }}" onChange="{{ onPPrice }}"></div>
+          <div class="field"><label class="lbl" for="pa">Disponibilidad</label><select id="pa" class="inp" value="{{ pAvail }}" onChange="{{ onPAvail }}"><option>Disponible</option><option>Pocas piezas</option><option>Agotado</option></select></div>
+        </div>
+        <div class="field"><span class="lbl">Fotografías</span>
+          <div class="photos" style="grid-template-columns: repeat(auto-fill, minmax(100px, 1fr))">
+            <div class="ph" style="aspect-ratio: 1">Foto 1<div class="cap">Principal</div></div><div class="ph" style="aspect-ratio: 1">Foto 2</div><div class="ph" style="aspect-ratio: 1">Foto 3</div>
+            <button class="ph up" style="aspect-ratio: 1; cursor: pointer; font: inherit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agregar</button>
+          </div></div>
+        <label class="check"><input type="checkbox" checked="{{ pActive }}" onChange="{{ onPActive }}"><span>Producto activo (visible en la tienda)</span></label>
+        <div class="formbar"><button class="btn btn-g" onClick="{{ to.productos }}">Cancelar</button><button class="btn btn-p" onClick="{{ saveProd }}">Guardar producto</button></div>
+      </div></div>
+      <div class="stack">
+        <span class="lbl">Vista previa en la tienda</span>
+        <div class="card" style="padding: 14px; gap: 12px">
+          <div class="prod-img"><span class="badge-ej">Ejemplo</span><svg width="88" height="88" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="16" y="6" width="32" height="44" rx="6"></rect><rect x="21" y="12" width="22" height="16" rx="2"></rect><circle cx="26" cy="37" r="2.5"></circle><circle cx="38" cy="37" r="2.5"></circle><path d="M28 44h8M32 50v8M26 58h12"></path></svg></div>
+          <div class="stack" style="gap: 4px"><h3>{{ pName }}</h3><p class="muted small">{{ pDesc }}</p></div>
+          <div class="between"><span class="price num">${{ pPrice }}</span><span class="tag {{ pTone }}">{{ pAvail }}</span></div>
+          <span class="btn btn-s btn-block" aria-hidden="true">Ver producto</span>
+        </div>
+        <sc-if value="{{ pHidden }}" hint-placeholder-val="{{ false }}"><div class="alert a-warn"><div><b>Producto inactivo</b>Los talleres no lo verán hasta que lo actives.</div></div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ shopModal }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="{{ mTitle }}">
+      <h2>{{ mTitle }}</h2>
+      <div class="inset row" style="gap: 12px"><div class="av">{{ mIni }}</div><div><div style="font-weight: 600">{{ mName }}</div><div class="faint">{{ mShop }}</div></div></div>
+      <p class="muted">{{ mBody }}</p>
+      <sc-if value="{{ mOff }}" hint-placeholder-val="{{ false }}"><div class="field"><label class="lbl" for="om">Motivo <span class="opt">· opcional, solo lo ve Motor al Día</span></label><input id="om" class="inp" placeholder="Ej. Suscripción vencida"></div></sc-if>
+      <label class="check"><input type="checkbox" checked="{{ mNotify }}" onChange="{{ toggleNotify }}"><span>Avisar al dueño por correo</span></label>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeModal }}">Cancelar</button><button class="btn {{ mBtnCls }}" onClick="{{ confirmModal }}">{{ mBtn }}</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1300}}'>
+class Component extends DCLogic {
+  state = { sub: 'inicio', q: '', f: 'Todos', toast: '', act: { 1: true, 2: true, 3: true, 4: true, 5: false },
+    tDone: null, editId: null, tName: '', tOwner: '', tEmail: '', tPhone: '', tCity: '', tTried: false, modal: null, mNotify: true,
+    shops: [
+      { id: 1, name: 'Taller Mecánico El Pistón', city: 'Zapopan, Jal.', since: 'mar 2026', owner: 'Ricardo Flores', email: 'ricardo@elpiston.mx', phone: '33 1234 5678', st: 'active' },
+      { id: 2, name: 'Autoservicio Las Águilas', city: 'Guadalajara, Jal.', since: 'abr 2026', owner: 'Fernando Ríos', email: 'fernando@lasaguilas.mx', phone: '33 3611 2040', st: 'active' },
+      { id: 3, name: 'Taller Hermanos Vega', city: 'Tlaquepaque, Jal.', since: 'jun 2026', owner: 'Óscar Vega', email: 'oscar@hnosvega.mx', phone: '33 3657 8821', st: 'active' },
+      { id: 4, name: 'Mecánica Express Tonalá', city: 'Tonalá, Jal.', since: 'ago 2026', owner: 'Raúl Méndez', email: 'raul@mecanicaexpress.mx', phone: '33 3683 4410', st: 'active' },
+      { id: 5, name: 'Frenos y Clutch del Sur', city: 'Tlajomulco, Jal.', since: 'sep 2026', owner: 'Silvia Navarro', email: 'silvia@frenosdelsur.mx', phone: '33 3798 1102', st: 'inactive' },
+      { id: 6, name: 'Refacciones y Servicio Gómez', city: 'El Salto, Jal.', since: 'nov 2026', owner: 'Gerardo Gómez', email: 'gerardo@refaccionesyservicio.mx', phone: '33 3555 0192', st: 'pending', sent: 'Correo enviado hace 2 h' }
+    ],
+    pName: 'Escáner PX-500 Bluetooth', pDesc: 'Se conecta al celular. Motor, transmisión, ABS y bolsas de aire.', pPrice: '4,850', pAvail: 'Disponible', pActive: true };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const sub = P.go ? (P.sub || 'inicio') : s.sub;
+    const nav = (x) => { this.setState({ toast: '' }); if (P.go) P.go('admin', x); else this.setState({ sub: x }); };
+    const keys = ['inicio', 'talleres', 'taller', 'productos', 'producto'];
+    const is = {}; const c = {}; const to = {};
+    keys.forEach((k) => { is[k] = sub === k; c[k] = sub === k ? 'on' : ''; to[k] = () => nav(k); });
+    to.talleresL = (e) => { e.preventDefault(); nav('talleres'); }; to.productosL = (e) => { e.preventDefault(); nav('productos'); };
+    const openForm = (t) => { this.setState(t ? { tDone: null, editId: t.id, tName: t.name, tOwner: t.owner, tEmail: t.email, tPhone: t.phone, tCity: t.city, tTried: false } : { tDone: null, editId: null, tName: '', tOwner: '', tEmail: '', tPhone: '', tCity: '', tTried: false }); nav('taller'); };
+    to.nuevoTaller = () => openForm(null);
+    to.taller = to.nuevoTaller;
+    to.talleres = () => { this.setState({ tDone: null }); nav('talleres'); };
+    const ST = { active: ['Activo', 't-green'], inactive: ['Inactivo', 't-gray'], pending: ['Pendiente de confirmación', 't-amber'] };
+    const fMap = { 'Activos': 'active', 'Inactivos': 'inactive', 'Pendientes': 'pending' };
+    const q = s.q.trim().toLowerCase();
+    const shops = s.shops.filter((t) => (s.f === 'Todos' || t.st === fMap[s.f]) && (!q || (t.name + ' ' + t.city + ' ' + t.owner).toLowerCase().indexOf(q) >= 0)).map((t) => ({
+      name: t.name, city: t.city, since: t.since, owner: t.owner, email: t.email, phone: t.phone, status: ST[t.st][0], tone: ST[t.st][1], sentNote: t.sent || '',
+      active: t.st === 'active', inactive: t.st === 'inactive', pending: t.st === 'pending',
+      edit: () => openForm(t),
+      askOff: () => this.setState({ modal: { id: t.id, kind: 'off' }, mNotify: true }),
+      askOn: () => this.setState({ modal: { id: t.id, kind: 'on' }, mNotify: true }),
+      resend: () => this.setState({ shops: this.state.shops.map((x) => x.id === t.id ? Object.assign({}, x, { sent: 'Correo reenviado ahora' }) : x), toast: 'Simulación: se reenvió el correo de confirmación a ' + t.email + '.' })
+    }));
+    const cnt = (st) => s.shops.filter((t) => t.st === st).length;
+    const editing = s.shops.find((t) => t.id === s.editId);
+    const emailRe = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    const em = s.tEmail.trim().toLowerCase();
+    const dup = s.shops.find((t) => t.email.toLowerCase() === em && t.id !== s.editId);
+    const tEmailErr = !s.tTried ? '' : (!em ? 'Escribe el correo del dueño.' : !emailRe.test(em) ? 'Escribe un correo válido.' : dup ? 'Este correo ya es del dueño de ' + dup.name + '.' : '');
+    const tNameErr = s.tTried && !s.tName.trim();
+    const tOwnerErr = s.tTried && !s.tOwner.trim();
+    const mo = s.modal ? s.shops.find((t) => t.id === s.modal.id) : null;
+    const A = { 'Disponible': 't-green', 'Pocas piezas': 't-amber', 'Agotado': 't-red' };
+    const prodsAll = [[1, 'Escáner PX-100 OBD2', '$1,290', 'Disponible', 3], [2, 'Escáner PX-500 Bluetooth', '$4,850', 'Disponible', 4], [3, 'Tablet de diagnóstico PX-900', '$18,900', 'Pocas piezas', 5], [4, 'Escáner PX-700 ABS/SRS', '$9,400', 'Disponible', 2], [5, 'Lector de códigos PX-50', '$590', 'Agotado', 1]];
+    const prods = prodsAll.map((p) => ({ name: p[1], price: p[2], avail: p[3], tone: A[p[3]], photos: p[4], active: !!s.act[p[0]], activeLabel: s.act[p[0]] ? 'Activo' : 'Inactivo',
+      toggle: () => { const a = Object.assign({}, this.state.act); a[p[0]] = !a[p[0]]; this.setState({ act: a, toast: 'Simulación: ' + p[1] + (a[p[0]] ? ' activado.' : ' desactivado.') }); } }));
+    return {
+      standalone: !P.go, is, c, to,
+      shopTotal: String(s.shops.length), shopActive: String(cnt('active')), shopPending: String(cnt('pending')),
+      shopSummary: s.shops.length + ' registrados · ' + cnt('active') + ' activos · ' + cnt('inactive') + ' inactivos · ' + cnt('pending') + ' pendientes de confirmar',
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      shopFilters: ['Todos', 'Activos', 'Inactivos', 'Pendientes'].map((f) => ({ label: f, cls: s.f === f ? 'on' : '', pick: () => this.setState({ f }) })),
+      shops, noShops: shops.length === 0,
+      tDone: !!s.tDone, tEditing: !s.tDone,
+      doneShop: s.tDone ? s.tDone.name : '', doneEmail: s.tDone ? s.tDone.email : '', doneFirst: s.tDone ? s.tDone.owner.split(' ')[0] : '',
+      tFormTitle: s.tDone ? 'Correo de confirmación enviado' : (editing ? 'Editar taller' : 'Registrar taller'),
+      tIsNew: !editing, tSaveLabel: editing ? 'Guardar cambios' : 'Registrar y enviar correo',
+      tName: s.tName, tOwner: s.tOwner, tEmail: s.tEmail, tPhone: s.tPhone, tCity: s.tCity,
+      onTName: (e) => this.setState({ tName: e.target.value }), onTOwner: (e) => this.setState({ tOwner: e.target.value }),
+      onTEmail: (e) => this.setState({ tEmail: e.target.value }), onTPhone: (e) => this.setState({ tPhone: e.target.value }), onTCity: (e) => this.setState({ tCity: e.target.value }),
+      tNameErr, tNameCls: tNameErr ? 'bad' : '', tOwnerErr, tOwnerCls: tOwnerErr ? 'bad' : '',
+      tEmailErr, tEmailOk: !tEmailErr, tEmailCls: tEmailErr ? 'bad' : '', tHasErr: !!(tNameErr || tOwnerErr || tEmailErr),
+      tEmailChanged: !!editing && em !== editing.email.toLowerCase() && emailRe.test(em) && !dup,
+      tStatusLabel: editing ? ST[editing.st][0] : 'Pendiente de confirmación', tStatusTone: editing ? ST[editing.st][1] : 't-amber',
+      tStatusHelp: editing ? 'Actívalo o desactívalo desde la lista de talleres.' : 'Cambia a «Activo» cuando el dueño confirme su correo.',
+      saveShop: () => {
+        if (!s.tName.trim() || !s.tOwner.trim() || !em || !emailRe.test(em) || dup) { this.setState({ tTried: true }); return; }
+        const data = { name: s.tName.trim(), owner: s.tOwner.trim(), email: s.tEmail.trim(), phone: s.tPhone, city: s.tCity };
+        if (editing) { this.setState({ shops: s.shops.map((t) => t.id === editing.id ? Object.assign({}, t, data) : t), toast: 'Simulación: cambios guardados.' }); nav('talleres'); return; }
+        const nu = Object.assign({ id: Date.now(), since: 'nov 2026', st: 'pending', sent: 'Correo enviado ahora' }, data);
+        this.setState({ shops: [nu].concat(s.shops), tDone: nu, tTried: false });
+      },
+      shopModal: !!mo,
+      mOff: !!mo && s.modal.kind === 'off',
+      mTitle: mo ? (s.modal.kind === 'off' ? '¿Desactivar ' + mo.name + '?' : '¿Activar ' + mo.name + '?') : '',
+      mIni: mo ? mo.owner.split(' ').slice(0, 2).map((w) => w.charAt(0)).join('') : '', mName: mo ? mo.owner : '', mShop: mo ? mo.name : '',
+      mBody: mo ? (s.modal.kind === 'off' ? 'El dueño y el personal del taller no podrán iniciar sesión. La información del taller se conserva y puedes reactivarlo cuando quieras.' : 'El dueño y su personal podrán volver a iniciar sesión con sus correos y contraseñas.') : '',
+      mBtn: mo && s.modal.kind === 'off' ? 'Sí, desactivar' : 'Sí, activar', mBtnCls: mo && s.modal.kind === 'off' ? 'btn-d' : 'btn-ok',
+      mNotify: s.mNotify, toggleNotify: () => this.setState({ mNotify: !s.mNotify }),
+      closeModal: () => this.setState({ modal: null }),
+      confirmModal: () => {
+        const off = s.modal.kind === 'off';
+        this.setState({ modal: null, shops: s.shops.map((t) => t.id === mo.id ? Object.assign({}, t, { st: off ? 'inactive' : 'active' }) : t),
+          toast: 'Simulación: ' + mo.name + (off ? ' desactivado.' : ' activado.') + (s.mNotify ? ' Se avisaría al dueño por correo.' : '') });
+      },
+      prods,
+      activeProducts: String(Object.keys(s.act).filter((k) => s.act[k]).length),
+      previewStore: () => { if (P.go) P.go('tienda'); else this.setState({ toast: 'En el prototipo principal esto abre la tienda como la ven los talleres.' }); },
+      pName: s.pName, pDesc: s.pDesc, pPrice: s.pPrice, pAvail: s.pAvail, pTone: A[s.pAvail], pActive: s.pActive, pHidden: !s.pActive,
+      onPName: (e) => this.setState({ pName: e.target.value }), onPDesc: (e) => this.setState({ pDesc: e.target.value }),
+      onPPrice: (e) => this.setState({ pPrice: e.target.value }), onPAvail: (e) => this.setState({ pAvail: e.target.value }),
+      onPActive: () => this.setState({ pActive: !s.pActive }),
+      saveProd: () => this.setState({ toast: 'Simulación: producto guardado. No se publicó nada.' }),
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
