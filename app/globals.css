@@ -316,6 +316,39 @@
   .rolebox{display:flex;align-items:center;gap:8px}
   .rolebox .inp{min-height:40px;width:auto;font-size:14px;padding:6px 36px 6px 12px}
 
+  /* ===== Panel de inicio (Panel.dc.html): estilos inline del prototipo pasados a clases ===== */
+  .dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(10px,2cqi,24px);align-items:stretch}
+  .pc a.dash-kpi{display:flex;flex-direction:column;gap:clamp(4px,.9cqi,10px);padding:clamp(14px,2.4cqi,28px) clamp(14px,2.6cqi,30px);background:#1B1F25;height:100%;border:1px solid #2C3138;border-radius:16px;color:var(--tx);min-height:44px}
+  .pc a.dash-kpi:hover{border-color:#3A3F47}
+  .dash-kpi:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+  .dash-kpi .l{font-size:clamp(13px,1.4cqi,16px);color:#C3C8D0}
+  .dash-kpi .v{font:800 clamp(26px,4.4cqi,50px)/1.05 var(--ff-sans);letter-spacing:-.5px}
+  .dash-kpi .h{font-size:clamp(12px,1.3cqi,15px);color:var(--tx2)}
+  .dash-kpi.amber .v{color:#F5A93B} .dash-kpi.blue .v{color:#6E9CFF} .dash-kpi.green .v{color:#6FD3A0} .dash-kpi.coral .v{color:#F2896B}
+  .dash-panel{background:#1B1F25;border:1px solid #2C3138;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+  .dash-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 24px;border-bottom:1px solid #2C3138}
+  .pc .dash-panel-head h3{font:700 20px var(--ff-sans);letter-spacing:-.3px}
+  .pc a.dash-more{color:#F5A93B;font:700 15px var(--ff-sans);display:inline-flex;align-items:center;gap:6px;min-height:44px}
+  .pc a.dash-more:hover{color:#FFC266}
+  .dash-row{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid #2C3138}
+  .dash-row:last-child{border-bottom:0}
+  .dash-row-main{display:flex;align-items:center;gap:14px;flex:1 1 220px;min-width:0}
+  .dash-row-side{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .dash-car{width:44px;height:44px;border-radius:10px;background:#272C34;display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+  .dash-car.coral{color:#F2896B} .dash-car.blue{color:#6E9CFF}
+  .dash-car-name{font:700 16px var(--ff-sans)}
+  .dash-status{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font:700 13px var(--ff-sans);white-space:nowrap}
+  .dash-status.blue{background:rgba(110,156,255,.16);color:#93B4FF}
+  .dash-status.amber{background:rgba(245,169,59,.15);color:#F5B54A}
+  .dash-status.green{background:rgba(61,214,140,.15);color:#7FD9A8}
+  .dash-status.teal{background:rgba(45,212,191,.14);color:#4FDCC6}
+  .dash-status.red{background:var(--rd-t);color:var(--rd)}
+  .dash-status.gray{background:rgba(255,255,255,.07);color:#C3C8CF}
+  .pc a.dash-detail{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #3A3F47;color:var(--tx);font:700 14px var(--ff-sans);white-space:nowrap}
+  .pc a.dash-detail:hover{background:var(--card2);color:var(--tx)}
+  .pc a.appt{color:var(--tx)}
+  .dash-more:focus-visible,.dash-detail:focus-visible,.appt:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+
   /* ===== Acceso (Acceso.dc.html): estilos inline del prototipo pasados a clases ===== */
   .auth{container-type:inline-size;font-family:var(--ff-logo);background:#0D0E15;display:flex;flex-wrap:wrap;flex:1 0 auto;min-height:600px}
   .auth-brand{flex:46 1 380px;max-width:100%;position:relative;overflow:hidden;background:#121319;border-right:1px solid #23252C;display:flex;flex-direction:column;padding:clamp(32px,6vh,72px) clamp(24px,4vw,64px) 0}
