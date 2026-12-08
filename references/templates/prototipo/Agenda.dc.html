@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Agenda y citas</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Pantalla:</span>
+      <button class="chip {{ c.agenda }}" onClick="{{ to.agenda }}">Agenda</button>
+      <button class="chip {{ c.nueva }}" onClick="{{ to.nueva }}">Nueva cita</button>
+      <button class="chip {{ c.detalle }}" onClick="{{ to.detalle }}">Detalle de cita</button>
+    </div>
+  </sc-if>
+
+  <!-- AGENDA -->
+  <sc-if value="{{ is.agenda }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t"><h1>Agenda</h1><span class="muted">Capacidad: 2 vehículos por horario · citas de 1 hora</span></div>
+      <div class="actions"><button class="btn btn-p" onClick="{{ to.nueva }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nueva cita</button></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <div class="card" style="flex: 1 1 300px; max-width: 420px">
+        <div class="between"><h3>Noviembre 2026</h3><div class="row" style="gap: 4px"><button class="btn btn-g btn-icon btn-sm" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><button class="btn btn-g btn-icon btn-sm" aria-label="Mes siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div></div>
+        <div class="cal">
+          <span class="dw">L</span><span class="dw">M</span><span class="dw">M</span><span class="dw">J</span><span class="dw">V</span><span class="dw">S</span><span class="dw">D</span>
+          <sc-for list="{{ cal }}" as="d" hint-placeholder-count="35"><button class="{{ d.cls }}" onClick="{{ d.pick }}" aria-label="{{ d.aria }}">{{ d.n }}</button></sc-for>
+        </div>
+        <div class="row faint" style="gap: 14px"><span class="row" style="gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #5AA9FF"></span>Con citas</span><span>Domingo: cerrado</span></div>
+      </div>
+
+      <div class="card" style="flex: 999 1 420px">
+        <div class="between"><div><h3>{{ dayTitle }}</h3><span class="faint">{{ daySummary }}</span></div></div>
+        <sc-if value="{{ closed }}" hint-placeholder-val="{{ false }}">
+          <div class="empty"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 14l6 4M15 14l-6 4"></path></svg></div><h3 style="color: #F4F5F6">El taller no abre este día</h3><p>Puedes cambiar los días de atención en Horarios y capacidad.</p></div>
+        </sc-if>
+        <sc-if value="{{ emptyDay }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path></svg><div><b>Día sin citas</b>Todos los horarios tienen lugares disponibles.</div></div>
+        </sc-if>
+        <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+              <div class="agenda-row">
+                <div class="agenda-h num">{{ r.h }}</div>
+                <div class="agenda-c">
+                  <sc-for list="{{ r.appts }}" as="a" hint-placeholder-count="1">
+                    <button class="appt {{ a.cx }}" onClick="{{ a.open }}">
+                      <div style="min-width: 0"><div style="font-weight: 600">{{ a.client }}</div><div class="faint">{{ a.car }} · {{ a.reason }}</div></div>
+                      <span class="tag {{ a.tone }}">{{ a.status }}</span>
+                    </button>
+                  </sc-for>
+                  <sc-if value="{{ r.hasFree }}" hint-placeholder-val="{{ true }}">
+                    <button class="free" onClick="{{ to.nueva }}"><span>Disponible</span><span style="color: #3DD68C; font-weight: 600">{{ r.freeLabel }}</span></button>
+                  </sc-if>
+                  <sc-if value="{{ r.isFull }}" hint-placeholder-val="{{ false }}">
+                    <div class="faint" style="color: #FF6B6B; font-weight: 600; font-size: 13px">Horario sin espacios</div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <p class="faint">Los clientes no agendan directamente en esta versión: las citas las registra el personal del taller.</p>
+  </sc-if>
+
+  <!-- NUEVA CITA -->
+  <sc-if value="{{ is.nueva }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.agendaL }}">Agenda</a><span>›</span><span>Nueva cita</span></div><h1>Nueva cita</h1></div></div>
+    <div class="card" style="max-width: 820px; width: 100%">
+      <div class="form">
+        <div class="field">
+          <span class="lbl">1 · Cliente</span>
+          <label class="search" style="flex: 0 0 auto; display: block; width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input class="inp" placeholder="Buscar por nombre o teléfono" defaultValue="Juan Pérez" aria-label="Buscar cliente"></label>
+          <div class="inset between"><div class="row" style="gap: 12px"><div class="av">JP</div><div><div style="font-weight: 600">Juan Pérez Ramírez</div><div class="faint num">33 1458 2290</div></div></div><span class="tag t-green">Seleccionado</span></div>
+          <button class="btn btn-g btn-sm" style="align-self: flex-start">+ Registrar cliente nuevo</button>
+        </div>
+        <div class="field">
+          <span class="lbl">2 · Vehículo</span>
+          <div class="chips">
+            <button class="chip {{ c.carA }}" onClick="{{ st.carA }}" style="min-height: 44px">Nissan Versa 2018 · JKL-482-B</button>
+            <button class="chip {{ c.carB }}" onClick="{{ st.carB }}" style="min-height: 44px">Toyota Hilux 2020 · JTR-215-C</button>
+            <button class="chip" style="min-height: 44px">+ Registrar vehículo</button>
+          </div>
+        </div>
+        <div class="field"><label class="lbl" for="mot">3 · Motivo de la visita</label><textarea id="mot" class="inp" style="min-height: 80px">Revisión de frenos, se escucha un rechinido al frenar.</textarea></div>
+        <div class="field">
+          <span class="lbl">4 · Fecha</span>
+          <div class="chips">
+            <sc-for list="{{ dates }}" as="d" hint-placeholder-count="6"><button class="chip {{ d.cls }}" onClick="{{ d.pick }}" style="min-height: 52px; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; line-height: 1.2"><span style="font-size: 12px">{{ d.dw }}</span><b>{{ d.n }}</b></button></sc-for>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">5 · Horario disponible · {{ pickDateLabel }}</span>
+          <div class="slots">
+            <sc-for list="{{ slots }}" as="sl" hint-placeholder-count="9"><button class="slot {{ sl.cls }}" onClick="{{ sl.pick }}" disabled="{{ sl.disabled }}" aria-label="{{ sl.aria }}">{{ sl.h }}<small>{{ sl.label }}</small></button></sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ taken }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg><div><b>Este horario dejó de estar disponible</b>Otra persona del taller ocupó el último lugar de las 11:00 mientras capturabas. Elige otro horario.</div></div>
+        </sc-if>
+        <div class="demo"><span class="faint">Simular:</span><button class="chip {{ c.takenOn }}" onClick="{{ st.taken }}">Horario ocupado al guardar</button></div>
+        <div class="formbar">
+          <button class="btn btn-g" onClick="{{ to.agenda }}">Cancelar</button>
+          <button class="btn btn-p" onClick="{{ saveAppt }}">Guardar cita</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- DETALLE DE CITA -->
+  <sc-if value="{{ is.detalle }}" hint-placeholder-val="{{ false }}">
+    <div class="head">
+      <div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.agendaL }}">Agenda</a><span>›</span><span>Cita</span></div><h1>Cita de Pedro Gómez</h1></div>
+      <span class="tag {{ apptTone }}" style="height: 30px; font-size: 14px">{{ apptStatus }}</span>
+    </div>
+    <sc-if value="{{ justSaved }}" hint-placeholder-val="{{ false }}">
+      <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Cita guardada (simulación)</b>En la versión real quedará apartado el lugar en ese horario.</div></div>
+    </sc-if>
+    <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}">
+      <div class="alert a-err"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg><div><b>Cita cancelada</b>Cancelada por Paola Medina el 24 nov a las 08:40 · Motivo: el cliente pidió cambiar de día. El lugar de las 10:00 quedó libre.</div></div>
+    </sc-if>
+    <div class="two">
+      <div class="card">
+        <div class="kv">
+          <div><span>Cliente</span><b>Pedro Gómez Lara</b></div><div><span>Teléfono</span><b class="num">33 2290 7713</b></div>
+          <div><span>Vehículo</span><b>Nissan Sentra 2019 · JHG-774-A</b></div><div><span>Fecha y hora</span><b>Martes 24 nov · 10:00</b></div>
+          <div style="grid-column: 1 / -1"><span>Motivo</span><b>Servicio de 20,000 km (cambio de aceite, filtros y revisión general)</b></div>
+        </div>
+        <div class="hr"></div>
+        <sc-if value="{{ active }}" hint-placeholder-val="{{ true }}">
+          <div class="actions">
+            <button class="btn btn-p" onClick="{{ receive }}">Registrar recepción</button>
+            <button class="btn btn-s" onClick="{{ to.nueva }}">Reprogramar</button>
+            <button class="btn btn-d" onClick="{{ askCancel }}">Cancelar cita</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}"><button class="btn btn-s" style="align-self: flex-start" onClick="{{ to.nueva }}">Agendar de nuevo</button></sc-if>
+      </div>
+      <div class="card"><h3>Historial de la cita</h3>
+        <div class="tl">
+          <sc-if value="{{ cancelled }}" hint-placeholder-val="{{ false }}"><div class="tl-i"><div class="tl-d rd"></div><div><div style="font-weight: 600">Cancelada</div><div class="faint">24 nov · 08:40 · Paola Medina</div></div></div></sc-if>
+          <div class="tl-i"><div class="tl-d or"></div><div><div style="font-weight: 600">Cita creada</div><div class="faint">21 nov · 17:12 · Paola Medina</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo"><span class="faint">Ver estado:</span><button class="chip {{ c.aOk }}" onClick="{{ st.aOk }}">Programada</button><button class="chip {{ c.aCx }}" onClick="{{ st.aCx }}">Cancelada</button></div>
+  </sc-if>
+
+  <sc-if value="{{ confirmCancel }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Cancelar cita">
+      <h2>¿Cancelar la cita?</h2>
+      <p class="muted">Pedro Gómez · martes 24 nov a las 10:00. El lugar quedará disponible para otro cliente.</p>
+      <div class="field"><label class="lbl" for="cxm">Motivo <span class="opt">· opcional</span></label><input id="cxm" class="inp" defaultValue="El cliente pidió cambiar de día"></div>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeCancel }}">No, mantener</button><button class="btn btn-d" onClick="{{ doCancel }}">Sí, cancelar cita</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1500}}'>
+class Component extends DCLogic {
+  state = { sub: 'agenda', day: 24, car: 'A', pickDay: 25, slot: '11:00', taken: false, apptCx: false, confirm: false, justSaved: false, toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const sub = P.go ? (P.sub || 'agenda') : s.sub;
+    const nav = (x) => { this.setState({ confirm: false, toast: '', justSaved: x === 'detalle' ? this.state.justSaved : false }); if (P.go) P.go('agenda', x); else this.setState({ sub: x }); };
+    const ext = (scr, sub2) => { if (P.go) P.go(scr, sub2); else this.setState({ toast: 'En el prototipo principal esto abre: ' + scr + ' (desde la cita)' }); };
+    const withAppts = { 24: 1, 25: 1, 26: 1, 27: 1, 28: 1, 23: 1, 21: 1, 20: 1, 19: 1, 18: 1, 17: 1 };
+    const cal = [];
+    for (let i = 0; i < 6; i++) cal.push({ n: '', cls: 'off', pick: () => {}, aria: 'Sin día' });
+    for (let d = 1; d <= 30; d++) {
+      const sunday = (d % 7) === 1;
+      const cls = [sunday ? 'off' : '', withAppts[d] ? 'has' : '', d === 24 ? 'today' : '', d === s.day ? 'on' : ''].join(' ');
+      cal.push({ n: String(d), cls, aria: d + ' de noviembre', pick: () => this.setState({ day: d }) });
+    }
+    const dws = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const dw = dws[(s.day - 1) % 7];
+    const closed = (s.day % 7) === 1;
+    const sat = (s.day % 7) === 0;
+    const hours = sat ? ['09:00', '10:00', '11:00', '12:00', '13:00'] : ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+    const openDetail = () => nav('detalle');
+    const A = (client, car, reason, status, tone, cx) => ({ client, car, reason, status, tone, cx: cx ? 'cx' : '', open: openDetail, counts: !cx });
+    const byDay = {
+      24: {
+        '09:00': [A('Ana Martínez', 'Honda CR-V 2019', 'Cambio de aceite', 'Recibida', 't-green')],
+        '10:00': [A('Carmen Ruiz', 'Ford Ranger 2017', 'Revisión general', 'Programada', 't-blue'), A('Pedro Gómez', 'Nissan Sentra 2019', 'Servicio de 20,000 km', s.apptCx ? 'Cancelada' : 'Programada', s.apptCx ? 't-red' : 't-blue', s.apptCx)],
+        '12:00': [A('Laura Díaz', 'Kia Rio 2020', 'Revisar frenos', 'Recibida', 't-green')],
+        '13:00': [A('Jorge Núñez', 'Mazda CX-5 2018', 'Alineación', 'Cancelada', 't-red', true)],
+        '16:00': [A('Sofía Vargas', 'Chevrolet Spark 2019', 'Cambio de llantas', 'Programada', 't-blue')]
+      },
+      25: {
+        '09:00': [A('Mario Delgado', 'Nissan Tsuru 2015', 'Afinación', 'Programada', 't-blue')],
+        '11:00': [A('Elena Rojas', 'VW Vento 2017', 'Ruido en suspensión', 'Programada', 't-blue')]
+      }
+    };
+    const dayData = byDay[s.day] || {};
+    const rows = hours.map((h) => {
+      const appts = dayData[h] || [];
+      const used = appts.filter((a) => a.counts).length;
+      const free = 2 - used;
+      return { h, appts, hasFree: free > 0, isFull: free <= 0, freeLabel: free === 1 ? '1 lugar' : free + ' lugares' };
+    });
+    const total = Object.keys(dayData).reduce((n, k) => n + dayData[k].filter((a) => a.counts).length, 0);
+    const dateOpts = [[24, 'Mar'], [25, 'Mié'], [26, 'Jue'], [27, 'Vie'], [28, 'Sáb'], [30, 'Lun']];
+    const pickData = byDay[s.pickDay] || {};
+    const pickHours = s.pickDay === 28 ? ['09:00', '10:00', '11:00', '12:00', '13:00'] : ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+    const slots = pickHours.map((h) => {
+      const used = (pickData[h] || []).filter((a) => a.counts).length;
+      const free = 2 - used;
+      const full = free <= 0;
+      return { h, cls: full ? 'full' : (s.slot === h ? 'on' : ''), disabled: full, label: full ? 'Sin espacios' : (free === 1 ? '1 lugar' : '2 lugares'), aria: h + (full ? ', sin espacios' : ', ' + free + ' lugares'), pick: () => { if (!full) this.setState({ slot: h, taken: false }); } };
+    });
+    const pickLabel = (dateOpts.filter((d) => d[0] === s.pickDay)[0] || [s.pickDay, ''])[1] + ' ' + s.pickDay + ' nov';
+    return {
+      standalone: !P.go,
+      is: { agenda: sub === 'agenda', nueva: sub === 'nueva', detalle: sub === 'detalle' },
+      c: { agenda: sub === 'agenda' ? 'on' : '', nueva: sub === 'nueva' ? 'on' : '', detalle: sub === 'detalle' ? 'on' : '',
+           carA: s.car === 'A' ? 'on' : '', carB: s.car === 'B' ? 'on' : '', takenOn: s.taken ? 'on' : '',
+           aOk: s.apptCx ? '' : 'on', aCx: s.apptCx ? 'on' : '' },
+      st: { carA: () => this.setState({ car: 'A' }), carB: () => this.setState({ car: 'B' }), taken: () => this.setState({ taken: !s.taken }),
+            aOk: () => this.setState({ apptCx: false }), aCx: () => this.setState({ apptCx: true }) },
+      to: { agenda: () => nav('agenda'), nueva: () => nav('nueva'), detalle: () => nav('detalle'), agendaL: (e) => { e.preventDefault(); nav('agenda'); } },
+      cal, rows,
+      dayTitle: dw + ' ' + s.day + ' de noviembre' + (s.day === 24 ? ' · Hoy' : ''),
+      daySummary: closed ? 'Cerrado' : (total === 0 ? 'Sin citas programadas' : total + (total === 1 ? ' cita' : ' citas') + ' · ' + (hours.length * 2 - total) + ' lugares libres'),
+      closed, open: !closed, emptyDay: !closed && total === 0,
+      dates: dateOpts.map((d) => ({ dw: d[1], n: String(d[0]), cls: s.pickDay === d[0] ? 'on' : '', pick: () => this.setState({ pickDay: d[0], slot: '', taken: false }) })),
+      slots, pickDateLabel: pickLabel, taken: s.taken,
+      saveAppt: () => { if (s.taken) return; this.setState({ justSaved: true, apptCx: false }); if (P.go) P.go('agenda', 'detalle'); else this.setState({ sub: 'detalle' }); },
+      justSaved: s.justSaved && !s.apptCx,
+      cancelled: s.apptCx, active: !s.apptCx,
+      apptStatus: s.apptCx ? 'Cancelada' : 'Programada', apptTone: s.apptCx ? 't-red' : 't-blue',
+      receive: () => ext('servicios', 'nuevo-cita'),
+      askCancel: () => this.setState({ confirm: true }), closeCancel: () => this.setState({ confirm: false }),
+      doCancel: () => this.setState({ confirm: false, apptCx: true, justSaved: false }),
+      confirmCancel: s.confirm,
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

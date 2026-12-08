@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tu servicio — vista del cliente</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc" style="width: 100%; min-height: 844px; display: flex; flex-direction: column; container-type: inline-size">
+  <div class="demo" style="margin: 10px; border-radius: 10px"><span class="faint">Estado:</span>
+    <button class="chip {{ c.ok }}" onClick="{{ st.ok }}">Válido</button>
+    <button class="chip {{ c.noq }}" onClick="{{ st.noq }}">Sin presupuesto</button>
+    <button class="chip {{ c.exp }}" onClick="{{ st.exp }}">Vencido</button>
+  </div>
+
+  <header style="padding: 16px 18px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #30353C">
+    <div class="logo" style="background: #252A30; color: #FF7A1A">EP</div>
+    <div style="min-width: 0"><div style="font: 700 17px Barlow, sans-serif">Taller Mecánico El Pistón</div><div class="faint">Av. Patria 1234, Zapopan · 33 1234 5678</div></div>
+  </header>
+
+  <sc-if value="{{ expired }}" hint-placeholder-val="{{ false }}">
+    <div class="empty" style="flex: 1; justify-content: center; padding: 40px 24px">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>
+      <h2 style="color: #F4F5F6">Este enlace ya no está disponible</h2>
+      <p>Venció o el taller generó uno nuevo. Pide al taller que te comparta el enlace actualizado.</p>
+      <a class="btn btn-wa btn-block" href="#" onClick="{{ wa }}" style="max-width: 320px; margin-top: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Escribir al taller</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ valid }}" hint-placeholder-val="{{ true }}">
+    <div style="padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1">
+      <div class="stack" style="gap: 4px"><span class="faint">Hola, Juan</span><h1 style="font-size: 26px">Nissan Versa 2018</h1><span class="muted">Placas JKL-482-B · Folio S-1042</span></div>
+
+      <div class="card" style="padding: 16px; gap: 12px">
+        <div class="between"><span class="lbl">Estado del servicio</span><span class="tag {{ statusTone }}">{{ status }}</span></div>
+        <div class="stack" style="gap: 8px">
+          <sc-for list="{{ steps }}" as="p" hint-placeholder-count="5"><div class="row" style="gap: 10px; flex-wrap: nowrap"><span style="width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px; background: {{ p.bg }}; box-shadow: {{ p.ring }}"></span><span style="color: {{ p.color }}; font-weight: {{ p.weight }}">{{ p.label }}</span></div></sc-for>
+        </div>
+      </div>
+
+      <div class="alert a-or"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg><div>Para autorizar el trabajo o resolver tus dudas, responde al taller por WhatsApp o teléfono.</div></div>
+
+      <div class="card" style="padding: 16px">
+        <h3>Diagnóstico</h3>
+        <p class="muted">Las balatas delanteras están al 10 % y los discos tienen desgaste irregular, por eso el ruido al frenar. El líquido de frenos está contaminado. La vibración en el volante viene del soporte de motor delantero, que está roto.</p>
+        <div class="photos" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div class="ph" style="font-size: 11px">Foto<div class="cap" style="font-size: 11px">Balata</div></div>
+          <div class="ph" style="font-size: 11px">Foto<div class="cap" style="font-size: 11px">Disco</div></div>
+          <div class="ph" style="font-size: 11px">Foto<div class="cap" style="font-size: 11px">Soporte</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 16px">
+        <h3>Notas del taller</h3>
+        <div class="inset small">Encontramos el soporte de motor roto. Agregamos esta reparación al presupuesto (versión 2).<div class="faint" style="margin-top: 4px">23 nov · 16:50</div></div>
+      </div>
+
+      <sc-if value="{{ noQuote }}" hint-placeholder-val="{{ false }}">
+        <div class="card" style="padding: 16px"><div class="empty" style="padding: 16px 8px">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path></svg></div>
+          <h3 style="color: #F4F5F6">Estamos preparando tu presupuesto</h3><p>Te avisaremos por WhatsApp en cuanto esté listo.</p></div></div>
+      </sc-if>
+      <sc-if value="{{ hasQuote }}" hint-placeholder-val="{{ true }}">
+        <div class="card" style="padding: 16px; gap: 12px">
+          <div class="between"><h3>Presupuesto · versión 2</h3><span class="tag t-amber">Pendiente</span></div>
+          <span class="lbl">Mano de obra</span>
+          <div class="stack small" style="gap: 6px">
+            <div class="between" style="flex-wrap: nowrap"><span>Cambio de balatas delanteras</span><span class="num">$450.00</span></div>
+            <div class="between" style="flex-wrap: nowrap"><span>Rectificado de discos (2)</span><span class="num">$500.00</span></div>
+            <div class="between" style="flex-wrap: nowrap"><span>Cambio de líquido de frenos</span><span class="num">$350.00</span></div>
+            <div class="between" style="flex-wrap: nowrap"><span>Cambio de soporte de motor</span><span class="num">$400.00</span></div>
+          </div>
+          <span class="lbl">Refacciones</span>
+          <div class="stack small" style="gap: 6px">
+            <div class="between" style="flex-wrap: nowrap"><span>Balatas cerámicas (juego)</span><span class="num">$1,250.00</span></div>
+            <div class="between" style="flex-wrap: nowrap"><span>Líquido de frenos DOT 4 (2 L)</span><span class="num">$360.00</span></div>
+            <div class="between" style="flex-wrap: nowrap"><span>Soporte de motor delantero</span><span class="num">$1,340.00</span></div>
+          </div>
+          <div class="hr"></div>
+          <div class="between small"><span class="muted">Mano de obra</span><span class="num">$1,700.00</span></div>
+          <div class="between small"><span class="muted">Refacciones</span><span class="num">$2,950.00</span></div>
+          <div class="between"><b>Total</b><span class="num" style="font: 700 24px Barlow, sans-serif">$4,650.00</span></div>
+          <div class="between small"><span class="muted">Anticipo recibido</span><span class="num" style="color: #3DD68C">−$1,000.00</span></div>
+          <span class="faint">Precios en MXN con IVA. La versión 1 ($2,200.00) ya estaba autorizada.</span>
+        </div>
+      </sc-if>
+      <p class="faint" style="text-align: center">Enlace privado · solo para ti · vence el 22 dic 2026</p>
+    </div>
+    <div style="position: sticky; bottom: 0; padding: 12px 18px 16px; background: #15171A; border-top: 1px solid #30353C; display: flex; gap: 10px">
+      <a class="btn btn-wa" href="#" onClick="{{ wa }}" style="flex: 1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</a>
+      <a class="btn btn-s" href="#" onClick="{{ call }}" style="flex: 0 0 auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"></path></svg>Llamar</a>
+    </div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="margin: 10px">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { demo: 'ok', toast: '' };
+  renderVals() {
+    const s = this.state;
+    const noq = s.demo === 'noq';
+    const cur = noq ? 1 : 2;
+    const labels = ['Recibido', 'En diagnóstico', 'Esperando tu autorización', 'En reparación', 'Listo para entregar'];
+    const steps = labels.map((l, i) => ({ label: l, bg: i < cur ? '#3DD68C' : i === cur ? '#FF7A1A' : '#30353C', ring: i === cur ? '0 0 0 4px rgba(255,122,26,.2)' : 'none', color: i <= cur ? '#F4F5F6' : '#8E96A1', weight: i === cur ? '600' : '400' }));
+    return {
+      c: { ok: s.demo === 'ok' ? 'on' : '', noq: noq ? 'on' : '', exp: s.demo === 'exp' ? 'on' : '' },
+      st: { ok: () => this.setState({ demo: 'ok' }), noq: () => this.setState({ demo: 'noq' }), exp: () => this.setState({ demo: 'exp' }) },
+      expired: s.demo === 'exp', valid: s.demo !== 'exp',
+      noQuote: noq, hasQuote: !noq,
+      status: noq ? 'En diagnóstico' : 'Esperando autorización', statusTone: noq ? 't-blue' : 't-amber',
+      steps,
+      wa: (e) => { e.preventDefault(); this.setState({ toast: 'Simulación: se abriría WhatsApp con el taller.' }); },
+      call: (e) => { e.preventDefault(); this.setState({ toast: 'Simulación: se marcaría al 33 1234 5678.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

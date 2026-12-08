@@ -14,3 +14,13 @@ https://github.com/Klerith/fernando-skills
 ```bash
 npx skills@latest add Klerith/fernando-skills
 ```
+
+
+## Commands
+
+```bash
+npm run dev
+npm run build
+npm run lint
+npx tsc --noEmit   # type-check only
+```

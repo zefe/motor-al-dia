@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Horarios y capacidad</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <div class="head"><div class="head-t"><h1>Horarios y capacidad</h1><span class="muted">Define cuándo atiendes y cuántos vehículos recibes por horario. La agenda usa estos datos.</span></div></div>
+  <div class="demo"><span class="faint">Ver mensaje:</span>
+    <button class="chip {{ c.ok }}" onClick="{{ st.ok }}">Todo correcto</button>
+    <button class="chip {{ c.badH }}" onClick="{{ st.badH }}">Horario inválido</button>
+    <button class="chip {{ c.badC }}" onClick="{{ st.badC }}">Capacidad incorrecta</button>
+    <button class="chip {{ c.conf }}" onClick="{{ st.conf }}">Citas fuera del nuevo horario</button>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="form">
+        <div class="field"><span class="lbl">Días de atención</span>
+          <div class="chips"><sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><button class="chip {{ d.cls }}" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="min-width: 52px; min-height: 44px">{{ d.l }}</button></sc-for></div>
+        </div>
+        <div class="fgrid">
+          <div class="field"><label class="lbl" for="ho">Hora de apertura</label>
+            <select id="ho" class="inp {{ badHCls }}" value="{{ open }}" onChange="{{ onOpen }}"><sc-for list="{{ hours }}" as="h" hint-placeholder-count="10"><option value="{{ h }}">{{ h }}</option></sc-for></select></div>
+          <div class="field"><label class="lbl" for="hc">Hora de cierre</label>
+            <select id="hc" class="inp {{ badHCls }}" value="{{ close }}" onChange="{{ onClose }}"><sc-for list="{{ hours }}" as="h" hint-placeholder-count="10"><option value="{{ h }}">{{ h }}</option></sc-for></select>
+            <sc-if value="{{ badH }}" hint-placeholder-val="{{ false }}"><span class="err">La hora de cierre debe ser después de la apertura.</span></sc-if></div>
+          <div class="field full"><span class="lbl">Sábado</span><div class="inset small">Horario especial: 09:00 a 14:00 <button class="btn btn-g btn-sm" style="margin-left: 8px">Cambiar</button></div></div>
+          <div class="field"><label class="lbl" for="du">Duración estimada de cada cita</label>
+            <select id="du" class="inp" value="{{ dur }}" onChange="{{ onDur }}"><option value="30">30 minutos</option><option value="60">1 hora</option><option value="90">1 hora 30 min</option><option value="120">2 horas</option></select></div>
+          <div class="field"><label class="lbl" for="ca">Vehículos por horario</label>
+            <input id="ca" class="inp num {{ badCCls }}" type="number" inputmode="numeric" value="{{ cap }}" onChange="{{ onCap }}">
+            <sc-if value="{{ badC }}" hint-placeholder-val="{{ false }}"><span class="err">Escribe un número entre 1 y 10.</span></sc-if>
+            <sc-if value="{{ okC }}" hint-placeholder-val="{{ true }}"><span class="help">Cuántos vehículos puedes recibir al mismo tiempo.</span></sc-if></div>
+          <div class="field full"><label class="lbl" for="tz">Zona horaria</label>
+            <select id="tz" class="inp"><option>Centro de México (Guadalajara, CDMX, Monterrey)</option><option>Pacífico (Mazatlán, Hermosillo)</option><option>Noroeste (Tijuana)</option><option>Sureste (Cancún)</option></select></div>
+        </div>
+
+        <sc-if value="{{ conflict }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+            <div style="flex: 1"><b>Hay citas que quedan fuera del nuevo horario</b>Si guardas, estas citas se conservan pero tendrás que reprogramarlas:
+              <div class="stack" style="gap: 6px; margin-top: 10px">
+                <div class="inset between" style="background: rgba(0,0,0,.25)"><span>Mar 24 nov · 16:00 · Sofía Vargas</span><span class="faint">Chevrolet Spark</span></div>
+                <div class="inset between" style="background: rgba(0,0,0,.25)"><span>Jue 26 nov · 17:00 · Arturo Peña</span><span class="faint">Nissan NP300</span></div>
+              </div></div></div>
+        </sc-if>
+        <div class="formbar">
+          <button class="btn btn-g">Descartar cambios</button>
+          <button class="btn btn-p" onClick="{{ save }}" disabled="{{ invalid }}">{{ saveLabel }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Así se verá un día normal</h3>
+      <span class="faint">{{ summary }}</span>
+      <sc-if value="{{ invalid }}" hint-placeholder-val="{{ false }}"><div class="alert a-err"><div>Corrige los datos marcados para ver la vista previa.</div></div></sc-if>
+      <sc-if value="{{ valid }}" hint-placeholder-val="{{ true }}">
+        <div class="slots" style="grid-template-columns: repeat(auto-fill, minmax(96px, 1fr))">
+          <sc-for list="{{ slots }}" as="sl" hint-placeholder-count="9"><div class="slot" style="cursor: default">{{ sl }}<small>{{ capLabel }}</small></div></sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"$preview":{"width":1200,"height":1500}}'>
+class Component extends DCLogic {
+  state = { days: [true, true, true, true, true, true, false], open: '09:00', close: '18:00', dur: '60', cap: '2', toast: '' };
+  renderVals() {
+    const s = this.state;
+    const hours = []; for (let h = 6; h <= 22; h++) hours.push((h < 10 ? '0' : '') + h + ':00');
+    const toMin = (t) => parseInt(t.slice(0, 2), 10) * 60;
+    const om = toMin(s.open); const cm = toMin(s.close);
+    const badH = cm <= om;
+    const capN = parseInt(s.cap, 10);
+    const badC = !(capN >= 1 && capN <= 10);
+    const conflict = !badH && cm < 18 * 60;
+    const dur = parseInt(s.dur, 10);
+    const slots = []; if (!badH) for (let m = om; m + dur <= cm; m += dur) { const h = Math.floor(m / 60); const mm = m % 60; slots.push((h < 10 ? '0' : '') + h + ':' + (mm ? mm : '00')); }
+    const L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const set = (o) => this.setState(Object.assign({ toast: '' }, o));
+    const which = badH ? 'badH' : badC ? 'badC' : conflict ? 'conf' : 'ok';
+    const invalid = badH || badC;
+    return {
+      days: s.days.map((on, i) => ({ l: L[i], on, cls: on ? 'on' : '', pick: () => { const d = s.days.slice(); d[i] = !d[i]; set({ days: d }); } })),
+      hours, open: s.open, close: s.close, dur: s.dur, cap: s.cap,
+      onOpen: (e) => set({ open: e.target.value }), onClose: (e) => set({ close: e.target.value }),
+      onDur: (e) => set({ dur: e.target.value }), onCap: (e) => set({ cap: e.target.value }),
+      badH, badHCls: badH ? 'bad' : '', badC, okC: !badC, badCCls: badC ? 'bad' : '',
+      conflict: conflict && !badC, invalid, valid: !invalid,
+      c: { ok: which === 'ok' ? 'on' : '', badH: which === 'badH' ? 'on' : '', badC: which === 'badC' ? 'on' : '', conf: which === 'conf' ? 'on' : '' },
+      st: {
+        ok: () => set({ open: '09:00', close: '18:00', cap: '2' }),
+        badH: () => set({ open: '18:00', close: '09:00', cap: '2' }),
+        badC: () => set({ open: '09:00', close: '18:00', cap: '0' }),
+        conf: () => set({ open: '09:00', close: '16:00', cap: '2' })
+      },
+      slots, capLabel: badC ? '' : (capN === 1 ? '1 lugar' : capN + ' lugares'),
+      summary: invalid ? 'Vista previa no disponible' : slots.length + ' horarios × ' + capN + ' = ' + (slots.length * capN) + ' vehículos al día como máximo',
+      saveLabel: conflict ? 'Guardar y revisar citas' : 'Guardar horarios',
+      save: () => { if (!invalid) set({ toast: 'Simulación: horarios guardados. No se modificó la agenda real.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

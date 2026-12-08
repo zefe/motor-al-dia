@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Presupuesto y autorización</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen" style="padding: {{ pad }}">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="head-t"><span class="faint">Servicio S-1042 · Nissan Versa 2018 · Juan Pérez</span><h1>Presupuesto</h1></div>
+    <div class="demo"><span class="faint">Rol simulado:</span>
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button class="chip {{ r.cls }}" onClick="{{ r.pick }}">{{ r.label }}</button></sc-for>
+    </div>
+  </sc-if>
+  <div class="demo"><span class="faint">Ver estado:</span>
+    <sc-for list="{{ demos }}" as="d" hint-placeholder-count="5"><button class="chip {{ d.cls }}" onClick="{{ d.pick }}">{{ d.label }}</button></sc-for>
+  </div>
+
+  <sc-if value="{{ isNone }}" hint-placeholder-val="{{ false }}">
+    <div class="card"><div class="empty">
+      <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h7M9 17h5"></path></svg></div>
+      <h3 style="color: #F4F5F6">Este servicio todavía no tiene presupuesto</h3>
+      <p>Agrega la mano de obra y las refacciones después del diagnóstico.</p>
+      <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><button class="btn btn-p" onClick="{{ createFirst }}">Crear presupuesto</button></sc-if>
+      <sc-if value="{{ readOnly }}" hint-placeholder-val="{{ false }}"><p class="faint">Recepción o el dueño crearán el presupuesto.</p></sc-if>
+    </div></div>
+  </sc-if>
+
+  <sc-if value="{{ hasQuote }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ readOnly }}" hint-placeholder-val="{{ false }}">
+      <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><div><b>Solo lectura</b>Como mecánico puedes consultar el presupuesto, pero no modificarlo.</div></div>
+    </sc-if>
+    <div class="card">
+      <div class="between">
+        <div class="row" style="gap: 12px">
+          <h2>Presupuesto {{ verLabel }}</h2>
+          <span class="tag {{ q.tone }}">{{ q.status }}</span>
+        </div>
+        <div class="seg" aria-label="Versión">
+          <sc-for list="{{ versions }}" as="v" hint-placeholder-count="2"><button class="{{ v.cls }}" onClick="{{ v.pick }}">{{ v.label }}</button></sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ q.note }}" hint-placeholder-val="{{ false }}"><div class="alert {{ q.alertCls }}"><div>{{ q.note }}</div></div></sc-if>
+      <sc-if value="{{ multi }}" hint-placeholder-val="{{ true }}">
+        <label class="check"><input type="checkbox" checked="{{ compare }}" onChange="{{ toggleCompare }}"><span>Marcar lo que cambió respecto a la versión anterior</span></label>
+      </sc-if>
+
+      <h3 style="margin-top: 4px">Mano de obra</h3>
+      <table class="qt">
+        <thead><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio unitario</th><th class="r">Importe</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ labor }}" as="i" hint-placeholder-count="4"><tr>
+            <td class="desc">{{ i.desc }} <sc-if value="{{ i.isNew }}" hint-placeholder-val="{{ false }}"><span class="tag t-orange" style="height: 22px; margin-left: 6px">Nuevo en v2</span></sc-if></td>
+            <td class="r qty num">{{ i.qty }}</td><td class="r pu num">{{ i.pu }}</td><td class="r num" style="font-weight: 600">{{ i.imp }}</td>
+          </tr></sc-for>
+        </tbody>
+      </table>
+      <div class="between" style="flex-wrap: nowrap"><span class="muted">Subtotal mano de obra</span><b class="num">{{ subLabor }}</b></div>
+
+      <h3 style="margin-top: 8px">Refacciones</h3>
+      <table class="qt">
+        <thead><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio unitario</th><th class="r">Importe</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ parts }}" as="i" hint-placeholder-count="3"><tr>
+            <td class="desc">{{ i.desc }} <sc-if value="{{ i.isNew }}" hint-placeholder-val="{{ false }}"><span class="tag t-orange" style="height: 22px; margin-left: 6px">Nuevo en v2</span></sc-if></td>
+            <td class="r qty num">{{ i.qty }}</td><td class="r pu num">{{ i.pu }}</td><td class="r num" style="font-weight: 600">{{ i.imp }}</td>
+          </tr></sc-for>
+        </tbody>
+      </table>
+      <div class="between" style="flex-wrap: nowrap"><span class="muted">Subtotal refacciones</span><b class="num">{{ subParts }}</b></div>
+
+      <sc-if value="{{ adding }}" hint-placeholder-val="{{ false }}">
+        <div class="inset form">
+          <h3>Agregar concepto</h3>
+          <div class="seg"><button class="{{ c.tLabor }}" onClick="{{ st.tLabor }}">Mano de obra</button><button class="{{ c.tPart }}" onClick="{{ st.tPart }}">Refacción</button></div>
+          <div class="fgrid">
+            <div class="field full"><label class="lbl" for="nd">Descripción</label><input id="nd" class="inp" value="{{ nDesc }}" onChange="{{ onDesc }}"></div>
+            <div class="field"><label class="lbl" for="nq">Cantidad</label><input id="nq" class="inp" inputmode="numeric" value="{{ nQty }}" onChange="{{ onQty }}"></div>
+            <div class="field"><label class="lbl" for="np">Precio unitario</label><input id="np" class="inp" inputmode="decimal" value="{{ nPu }}" onChange="{{ onPu }}"></div>
+          </div>
+          <div class="row" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ cancelAdd }}">Cancelar</button><button class="btn btn-p" onClick="{{ confirmAdd }}">Agregar al presupuesto</button></div>
+        </div>
+      </sc-if>
+
+      <div class="hr"></div>
+      <div class="tot">
+        <div class="between"><span class="muted">Mano de obra</span><span class="num">{{ subLabor }}</span></div>
+        <div class="between"><span class="muted">Refacciones</span><span class="num">{{ subParts }}</span></div>
+        <div class="between"><span style="font-weight: 600">Total</span><span class="big num">{{ total }}</span></div>
+        <span class="faint" style="text-align: right">Precios de ejemplo en MXN, IVA incluido</span>
+      </div>
+
+      <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+        <div class="actions">
+          <sc-if value="{{ editable }}" hint-placeholder-val="{{ true }}"><button class="btn btn-s" onClick="{{ startAdd }}">+ Agregar concepto</button></sc-if>
+          <sc-if value="{{ lockedEdit }}" hint-placeholder-val="{{ false }}"><button class="btn btn-s" onClick="{{ newVersion }}">Crear nueva versión</button></sc-if>
+          <button class="btn btn-s" onClick="{{ openAuth }}">Registrar respuesta del cliente</button>
+          <button class="btn btn-wa" onClick="{{ share }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Compartir con el cliente</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div class="card">
+      <h3>Historial de respuestas del cliente</h3>
+      <div class="tl">
+        <sc-for list="{{ responses }}" as="r" hint-placeholder-count="2"><div class="tl-i"><div class="tl-d {{ r.c }}"></div><div class="stack" style="gap: 2px"><div style="font-weight: 600">{{ r.t }}</div><div class="faint">{{ r.d }}</div><sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><div class="muted small">«{{ r.note }}»</div></sc-if></div></div></sc-for>
+      </div>
+      <p class="faint">El cliente responde por WhatsApp o teléfono. El personal registra la respuesta aquí manualmente.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ authOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal wide" role="dialog" aria-label="Registrar respuesta del cliente">
+      <h2>Registrar respuesta del cliente</h2>
+      <div class="form">
+        <div class="field"><label class="lbl" for="av">Presupuesto y versión</label><select id="av" class="inp"><option>Versión 2 · $4,650.00 · enviada 23 nov</option><option>Versión 1 · $2,200.00 · enviada 22 nov</option></select></div>
+        <div class="field"><span class="lbl">Respuesta</span>
+          <div class="seg"><button class="{{ c.aYes }}" onClick="{{ st.aYes }}">Autorizó</button><button class="{{ c.aNo }}" onClick="{{ st.aNo }}">No autorizó</button></div></div>
+        <div class="field"><span class="lbl">Medio de respuesta</span>
+          <div class="seg"><button class="{{ c.mWa }}" onClick="{{ st.mWa }}">WhatsApp</button><button class="{{ c.mTel }}" onClick="{{ st.mTel }}">Teléfono</button></div></div>
+        <div class="fgrid">
+          <div class="field"><label class="lbl" for="ad">Fecha</label><input id="ad" class="inp" defaultValue="24/11/2026"></div>
+          <div class="field"><label class="lbl" for="ah">Hora</label><input id="ah" class="inp" defaultValue="09:40"></div>
+        </div>
+        <div class="field"><label class="lbl" for="an">Nota <span class="opt">· opcional</span></label><input id="an" class="inp" defaultValue="Autoriza todo, pide que esté listo el jueves."></div>
+        <div class="inset row" style="gap: 10px"><div class="av" style="width: 32px; height: 32px; font-size: 12px">{{ me.ini }}</div><span class="small">Registrado por <b>{{ me.name }}</b></span></div>
+      </div>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ closeAuth }}">Cancelar</button><button class="btn btn-p" onClick="{{ saveAuth }}">Guardar respuesta</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"$preview":{"width":1200,"height":1200}}'>
+class Component extends DCLogic {
+  state = { role: 'dueno', demo: 'v2pend', ver: 2, compare: true, adding: false, nType: 'labor', nDesc: 'Revisión de rótulas', nQty: '1', nPu: '300', extra: [], authOpen: false, aYes: true, aWa: true, logged: [], toast: '' };
+  renderVals() {
+    const s = this.state; const P = this.props;
+    const role = P.role || s.role;
+    const fmt = (n) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const v1L = [['Cambio de balatas delanteras', 1, 450], ['Rectificado de discos', 2, 250]];
+    const v1P = [['Balatas delanteras cerámicas (juego)', 1, 1250]];
+    const v2L = v1L.concat([['Purga y cambio de líquido de frenos', 1, 350, true], ['Cambio de soporte de motor delantero', 1, 400, true]]);
+    const v2P = v1P.concat([['Líquido de frenos DOT 4 (1 L)', 2, 180, true], ['Soporte de motor delantero', 1, 1340, true]]);
+    const demo = s.demo;
+    const multi = demo === 'v2pend';
+    const ver = multi ? s.ver : 1;
+    let L = ver === 2 ? v2L : v1L; let Pp = ver === 2 ? v2P : v1P;
+    s.extra.forEach((x) => { if (x.t === 'labor') L = L.concat([[x.d, x.q, x.p, true]]); else Pp = Pp.concat([[x.d, x.q, x.p, true]]); });
+    const map = (arr) => arr.map((r) => ({ desc: r[0], qty: String(r[1]), pu: fmt(r[2]), imp: fmt(r[1] * r[2]), isNew: !!r[3] && s.compare && ver === 2 }));
+    const sum = (arr) => arr.reduce((n, r) => n + r[1] * r[2], 0);
+    const sl = sum(L); const sp = sum(Pp);
+    const Q = {
+      pend: { status: 'Pendiente de autorización', tone: 't-amber', note: 'Enviado al cliente el 22 nov a las 14:10. Aún no hay respuesta registrada.', alertCls: 'a-warn' },
+      auth: { status: 'Autorizado', tone: 't-green', note: 'Autorizado por WhatsApp el 22 nov a las 18:45. Para cambiarlo crea una nueva versión.', alertCls: 'a-ok' },
+      rej: { status: 'No autorizado', tone: 't-red', note: 'El cliente no autorizó por teléfono el 22 nov: «Lo veo la próxima quincena».', alertCls: 'a-err' },
+      v2: { status: 'Nueva versión pendiente', tone: 't-amber', note: 'Se agregaron conceptos después de la autorización de la versión 1. Falta la respuesta del cliente.', alertCls: 'a-warn' },
+      v1old: { status: 'Versión anterior · autorizada', tone: 't-gray', note: 'Estás viendo una versión anterior. La versión vigente es la 2.', alertCls: 'a-info' }
+    };
+    let q = demo === 'pend' ? Q.pend : demo === 'auth' ? Q.auth : demo === 'rej' ? Q.rej : (ver === 2 ? Q.v2 : Q.v1old);
+    if (s.logged.length && demo === 'v2pend' && ver === 2) q = s.logged[0].yes ? Q.auth : Q.rej;
+    const canEdit = role !== 'meca';
+    const isLocked = (demo === 'auth' || demo === 'rej' || (multi && ver === 1));
+    const names = { dueno: { name: 'Ricardo Flores', ini: 'RF' }, recep: { name: 'Paola Medina', ini: 'PM' }, meca: { name: 'José Luis Ramos', ini: 'JR' } };
+    const baseResp = demo === 'pend' || demo === 'none' ? [] : demo === 'rej'
+      ? [{ t: 'Versión 1 · No autorizó por teléfono', d: '22 nov · 17:30 · registrado por Paola Medina', note: 'Lo veo la próxima quincena', c: 'rd' }]
+      : [{ t: 'Versión 1 · Autorizó por WhatsApp', d: '22 nov · 18:45 · registrado por Paola Medina', note: 'Adelante con los frenos', c: 'gr' }];
+    const responses = s.logged.map((l) => ({ t: 'Versión 2 · ' + (l.yes ? 'Autorizó' : 'No autorizó') + ' por ' + (l.wa ? 'WhatsApp' : 'teléfono'), d: '24 nov · 09:40 · registrado por ' + l.by + ' (simulación)', note: l.yes ? 'Autoriza todo, pide que esté listo el jueves.' : '', c: l.yes ? 'gr' : 'rd' })).concat(baseResp);
+    if (!responses.length) responses.push({ t: 'Sin respuestas registradas', d: 'Cuando el cliente conteste, regístralo con «Registrar respuesta del cliente».', note: '', c: '' });
+    const demos = [['none', 'Sin presupuesto'], ['pend', 'Pendiente'], ['auth', 'Autorizado'], ['rej', 'No autorizado'], ['v2pend', 'Nueva versión pendiente']];
+    return {
+      standalone: !P.role, pad: P.role ? '0' : '28px',
+      roles: [['dueno', 'Dueño'], ['recep', 'Recepcionista'], ['meca', 'Mecánico']].map((r) => ({ label: r[1], cls: role === r[0] ? 'on' : '', pick: () => this.setState({ role: r[0] }) })),
+      demos: demos.map((d) => ({ label: d[1], cls: demo === d[0] ? 'on' : '', pick: () => this.setState({ demo: d[0], ver: d[0] === 'v2pend' ? 2 : 1, extra: [], logged: [], adding: false }) })),
+      isNone: demo === 'none', hasQuote: demo !== 'none',
+      canEdit, readOnly: !canEdit, editable: canEdit && !isLocked, lockedEdit: canEdit && isLocked,
+      multi, compare: s.compare, toggleCompare: () => this.setState({ compare: !s.compare }),
+      versions: (multi ? [2, 1] : [1]).map((v) => ({ label: v === 2 ? 'Versión 2 · vigente' : (multi ? 'Versión 1 · anterior' : 'Versión 1'), cls: ver === v ? 'on' : '', pick: () => this.setState({ ver: v }) })),
+      verLabel: 'v' + ver, q,
+      labor: map(L), parts: map(Pp), subLabor: fmt(sl), subParts: fmt(sp), total: fmt(sl + sp),
+      adding: s.adding, startAdd: () => this.setState({ adding: true }), cancelAdd: () => this.setState({ adding: false }),
+      c: { tLabor: s.nType === 'labor' ? 'on' : '', tPart: s.nType === 'part' ? 'on' : '', aYes: s.aYes ? 'on' : '', aNo: s.aYes ? '' : 'on', mWa: s.aWa ? 'on' : '', mTel: s.aWa ? '' : 'on' },
+      st: { tLabor: () => this.setState({ nType: 'labor' }), tPart: () => this.setState({ nType: 'part' }), aYes: () => this.setState({ aYes: true }), aNo: () => this.setState({ aYes: false }), mWa: () => this.setState({ aWa: true }), mTel: () => this.setState({ aWa: false }) },
+      nDesc: s.nDesc, nQty: s.nQty, nPu: s.nPu,
+      onDesc: (e) => this.setState({ nDesc: e.target.value }), onQty: (e) => this.setState({ nQty: e.target.value }), onPu: (e) => this.setState({ nPu: e.target.value }),
+      confirmAdd: () => { const qn = parseFloat(s.nQty) || 1; const pn = parseFloat(String(s.nPu).replace(/[$,]/g, '')) || 0; this.setState({ adding: false, extra: s.extra.concat([{ t: s.nType, d: s.nDesc || 'Concepto', q: qn, p: pn }]), toast: 'Simulación: concepto agregado. No se guardó.' }); },
+      createFirst: () => this.setState({ demo: 'pend', ver: 1 }),
+      newVersion: () => this.setState({ demo: 'v2pend', ver: 2, logged: [] }),
+      authOpen: s.authOpen, openAuth: () => this.setState({ authOpen: true }), closeAuth: () => this.setState({ authOpen: false }),
+      me: names[role] || names.dueno,
+      saveAuth: () => this.setState({ authOpen: false, demo: 'v2pend', ver: 2, logged: [{ yes: s.aYes, wa: s.aWa, by: (names[role] || names.dueno).name }].concat(s.logged), toast: 'Simulación: respuesta registrada.' }),
+      responses,
+      share: () => { if (P.go) P.go('servicio', 'comunicacion'); else this.setState({ toast: 'En el prototipo principal esto abre la pestaña WhatsApp.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

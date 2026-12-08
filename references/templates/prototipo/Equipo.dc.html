@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Equipo del taller</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t"><h1>Equipo del taller</h1><span class="muted">Solo el dueño puede agregar, editar o desactivar a recepcionistas y mecánicos. La cuenta del dueño la administra Motor al Día.</span></div>
+      <div class="actions"><button class="btn btn-p" onClick="{{ newUser }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Agregar usuario</button></div>
+    </div>
+    <div class="card flat">
+      <div class="list">
+        <div class="lrow lh hide-sm"><div class="c-main">Nombre</div><div class="c">Rol</div><div class="c-s">Estado</div><div class="c-end" style="width: 190px"></div></div>
+        <sc-for list="{{ users }}" as="u" hint-placeholder-count="5">
+          <div class="lrow" style="cursor: default">
+            <div class="c-main" style="flex-direction: row; align-items: center; gap: 12px"><div class="av">{{ u.ini }}</div><div style="min-width: 0"><div class="t1">{{ u.name }}</div><div class="t2" style="overflow-wrap: anywhere">{{ u.email }}</div></div></div>
+            <div class="c">{{ u.role }}</div>
+            <div class="c-s"><span class="tag {{ u.tone }}">{{ u.status }}</span></div>
+            <div class="c-end">
+              <sc-if value="{{ u.editable }}" hint-placeholder-val="{{ true }}">
+                <button class="btn btn-s btn-sm" onClick="{{ u.edit }}">Editar</button>
+                <sc-if value="{{ u.active }}" hint-placeholder-val="{{ true }}"><button class="btn btn-d btn-sm" onClick="{{ u.off }}">Desactivar</button></sc-if>
+                <sc-if value="{{ u.inactive }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g btn-sm" onClick="{{ u.on }}">Reactivar</button></sc-if>
+              </sc-if>
+              <sc-if value="{{ u.owner }}" hint-placeholder-val="{{ false }}"><span class="faint">La administra Motor al Día</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Qué puede hacer cada rol</h3>
+      <div class="grid">
+        <div class="inset stack" style="gap: 6px"><b>Recepcionista</b><span class="muted small">Clientes, vehículos, citas, servicios, presupuestos y pagos. No administra usuarios.</span></div>
+        <div class="inset stack" style="gap: 6px"><b>Mecánico</b><span class="muted small">Ve todos los servicios, actualiza estados y agrega notas y fotos. No modifica presupuestos ni registra pagos.</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ backL }}">Equipo</a><span>›</span><span>{{ formTitle }}</span></div><h1>{{ formTitle }}</h1></div></div>
+    <div class="card" style="max-width: 640px; width: 100%">
+      <div class="form">
+        <div class="field"><label class="lbl" for="un">Nombre</label><input key="{{ fKey }}" id="un" class="inp" defaultValue="{{ fName }}" placeholder="Nombre y apellido"></div>
+        <div class="field"><label class="lbl" for="ue">Correo electrónico</label><input key="{{ fKey }}" id="ue" class="inp" type="email" defaultValue="{{ fEmail }}" placeholder="correo@taller.mx"></div>
+        <div class="field"><span class="lbl">Rol</span>
+          <div class="seg"><button class="{{ c.recep }}" onClick="{{ st.recep }}">Recepcionista</button><button class="{{ c.meca }}" onClick="{{ st.meca }}">Mecánico</button></div></div>
+        <div class="field"><span class="lbl">Estado</span>
+          <div class="seg"><button class="{{ c.act }}" onClick="{{ st.act }}">Activo</button><button class="{{ c.ina }}" onClick="{{ st.ina }}">Inactivo</button></div></div>
+        <sc-if value="{{ isNew }}" hint-placeholder-val="{{ true }}">
+          <div class="alert a-info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18v12H3z"></path><path d="M3 7l9 6 9-6"></path></svg><div>Le enviaremos un correo para que cree su contraseña (en el prototipo no se envía nada).</div></div>
+        </sc-if>
+        <div class="formbar"><button class="btn btn-g" onClick="{{ back }}">Cancelar</button><button class="btn btn-p" onClick="{{ save }}">{{ saveLabel }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ confirmOff }}" hint-placeholder-val="{{ false }}">
+    <div class="overlay"><div class="modal" role="dialog" aria-label="Desactivar usuario">
+      <h2>¿Desactivar a {{ offName }}?</h2>
+      <p class="muted">Ya no podrá iniciar sesión. Su historial de notas, fotos y cambios se conserva. Puedes reactivarlo cuando quieras.</p>
+      <div class="actions" style="justify-content: flex-end"><button class="btn btn-g" onClick="{{ cancelOff }}">Cancelar</button><button class="btn btn-d" onClick="{{ doOff }}">Sí, desactivar</button></div>
+    </div></div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1300}}'>
+class Component extends DCLogic {
+  state = { view: 'list', editId: null, fRole: 'recep', fAct: true, off: null, toast: '', users: [
+    { id: 1, ini: 'RF', name: 'Ricardo Flores', email: 'ricardo@elpiston.mx', role: 'Dueño', st: 'owner' },
+    { id: 2, ini: 'PM', name: 'Paola Medina', email: 'paola.medina@elpiston.mx', role: 'Recepcionista', st: 'active' },
+    { id: 3, ini: 'JR', name: 'José Luis Ramos', email: 'joseluis@elpiston.mx', role: 'Mecánico', st: 'active' },
+    { id: 4, ini: 'AS', name: 'Andrea Solís', email: 'andrea.solis@elpiston.mx', role: 'Recepcionista', st: 'invited' },
+    { id: 5, ini: 'DC', name: 'Daniel Castro', email: 'daniel.castro@elpiston.mx', role: 'Mecánico', st: 'inactive' }
+  ] };
+  renderVals() {
+    const s = this.state;
+    const setSt = (id, st) => this.setState({ users: this.state.users.map((u) => u.id === id ? Object.assign({}, u, { st }) : u) });
+    const ST = { owner: ['Activo', 't-green'], active: ['Activo', 't-green'], inactive: ['Inactivo', 't-gray'], invited: ['Invitación enviada', 't-amber'] };
+    const editing = s.users.find((u) => u.id === s.editId);
+    const offU = s.users.find((u) => u.id === s.off);
+    return {
+      isList: s.view === 'list', isForm: s.view === 'form', isNew: !editing,
+      users: s.users.map((u) => ({
+        ini: u.ini, name: u.name, email: u.email, role: u.role, status: ST[u.st][0], tone: ST[u.st][1],
+        owner: u.st === 'owner', editable: u.st !== 'owner', active: u.st === 'active' || u.st === 'invited', inactive: u.st === 'inactive',
+        edit: () => this.setState({ view: 'form', editId: u.id, fRole: u.role === 'Mecánico' ? 'meca' : 'recep', fAct: u.st !== 'inactive', toast: '' }),
+        off: () => this.setState({ off: u.id }),
+        on: () => { setSt(u.id, 'active'); this.setState({ toast: 'Simulación: ' + u.name + ' reactivado.' }); }
+      })),
+      newUser: () => this.setState({ view: 'form', editId: null, fRole: 'meca', fAct: true, toast: '' }),
+      formTitle: editing ? 'Editar usuario' : 'Agregar usuario',
+      fKey: String(s.editId), fName: editing ? editing.name : '', fEmail: editing ? editing.email : '',
+      c: { recep: s.fRole === 'recep' ? 'on' : '', meca: s.fRole === 'meca' ? 'on' : '', act: s.fAct ? 'on' : '', ina: s.fAct ? '' : 'on' },
+      st: { recep: () => this.setState({ fRole: 'recep' }), meca: () => this.setState({ fRole: 'meca' }), act: () => this.setState({ fAct: true }), ina: () => this.setState({ fAct: false }) },
+      saveLabel: editing ? 'Guardar cambios' : 'Enviar invitación',
+      save: () => this.setState({ view: 'list', toast: editing ? 'Simulación: cambios guardados.' : 'Simulación: invitación preparada. No se envió ningún correo.' }),
+      back: () => this.setState({ view: 'list' }), backL: (e) => { e.preventDefault(); this.setState({ view: 'list' }); },
+      confirmOff: !!offU, offName: offU ? offU.name : '',
+      cancelOff: () => this.setState({ off: null }),
+      doOff: () => { setSt(s.off, 'inactive'); this.setState({ off: null, toast: 'Simulación: usuario desactivado.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

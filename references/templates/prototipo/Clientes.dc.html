@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Clientes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./motor-al-dia.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0;background:#0E0F11}</style>
+</helmet>
+<div class="pc screen">
+  <sc-if value="{{ standalone }}" hint-placeholder-val="{{ false }}">
+    <div class="demo"><span class="faint">Pantalla:</span>
+      <button class="chip {{ c.lista }}" onClick="{{ to.lista }}">Lista</button>
+      <button class="chip {{ c.detalle }}" onClick="{{ to.detalle }}">Detalle</button>
+      <button class="chip {{ c.form }}" onClick="{{ to.form }}">Registrar / editar</button>
+    </div>
+  </sc-if>
+
+  <!-- LISTA -->
+  <sc-if value="{{ is.lista }}" hint-placeholder-val="{{ true }}">
+    <div class="head">
+      <div class="head-t"><h1>Clientes</h1><span class="muted">{{ countLabel }}</span></div>
+      <div class="actions"><button class="btn btn-p" onClick="{{ to.form }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nuevo cliente</button></div>
+    </div>
+    <div class="row" style="gap: 12px">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input class="inp" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente" value="{{ q }}" onChange="{{ onQ }}">
+      </label>
+      <div class="demo"><span class="faint">Ver estado:</span>
+        <button class="chip {{ c.full }}" onClick="{{ st.full }}">Con clientes</button>
+        <button class="chip {{ c.found }}" onClick="{{ st.found }}">Cliente encontrado</button>
+        <button class="chip {{ c.none }}" onClick="{{ st.none }}">Sin clientes</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ noClients }}" hint-placeholder-val="{{ false }}">
+      <div class="card"><div class="empty">
+        <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"></path></svg></div>
+        <h3 style="color: #F4F5F6">Todavía no tienes clientes</h3>
+        <p>Registra a tu primer cliente con su nombre y número de celular.<br>Después podrás agregar sus vehículos.</p>
+        <button class="btn btn-p" onClick="{{ to.form }}">Registrar cliente</button>
+      </div></div>
+    </sc-if>
+    <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+      <div class="card"><div class="empty">
+        <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></div>
+        <h3 style="color: #F4F5F6">Sin resultados para «{{ q }}»</h3>
+        <p>Revisa el nombre o el número. Si es un cliente nuevo, regístralo.</p>
+        <button class="btn btn-s" onClick="{{ to.form }}">Registrar cliente nuevo</button>
+      </div></div>
+    </sc-if>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ found }}" hint-placeholder-val="{{ false }}">
+        <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Cliente encontrado</b>Coincide con el teléfono que escribiste. Ábrelo para ver sus vehículos.</div></div>
+      </sc-if>
+      <div class="card flat">
+        <div class="list">
+          <div class="lrow lh hide-sm"><div class="c-main">Cliente</div><div class="c">Teléfono</div><div class="c-s">Vehículos</div><div class="c-end" style="width: 24px"></div></div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <button class="lrow" onClick="{{ to.detalle }}">
+              <div class="c-main" style="flex-direction: row; gap: 12px; align-items: center"><div class="av">{{ r.ini }}</div><div style="min-width: 0"><div class="t1">{{ r.name }}</div><div class="t2">Último servicio: {{ r.last }}</div></div></div>
+              <div class="c num">{{ r.phone }}</div>
+              <div class="c-s"><span class="tag t-gray">{{ r.cars }}</span></div>
+              <div class="c-end" style="color: #8E96A1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- FORMULARIO -->
+  <sc-if value="{{ is.form }}" hint-placeholder-val="{{ false }}">
+    <div class="head"><div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.listaL }}">Clientes</a><span>›</span><span>Nuevo cliente</span></div><h1>Registrar cliente</h1></div></div>
+    <div class="demo"><span class="faint">Ver estado:</span>
+      <button class="chip {{ c.fOk }}" onClick="{{ st.fOk }}">Normal</button>
+      <button class="chip {{ c.fErr }}" onClick="{{ st.fErr }}">Campos obligatorios</button>
+      <button class="chip {{ c.fDup }}" onClick="{{ st.fDup }}">Posible duplicado</button>
+    </div>
+    <div class="card" style="max-width: 640px; width: 100%">
+      <sc-if value="{{ fErr }}" hint-placeholder-val="{{ false }}">
+        <div class="alert a-err"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5h.01"></path></svg><div><b>Faltan datos</b>Completa los campos marcados para guardar al cliente.</div></div>
+      </sc-if>
+      <div class="form">
+        <div class="field">
+          <label class="lbl" for="cn">Nombre completo</label>
+          <input key="{{ fKey }}" id="cn" class="inp {{ errCls }}" placeholder="Ej. Juan Pérez Ramírez" autocomplete="name" defaultValue="{{ fName }}">
+          <sc-if value="{{ fErr }}" hint-placeholder-val="{{ false }}"><span class="err">El nombre es obligatorio.</span></sc-if>
+        </div>
+        <div class="field">
+          <label class="lbl" for="cc">Número de celular</label>
+          <input key="{{ fKey }}" id="cc" class="inp {{ errCls }}" type="tel" inputmode="tel" placeholder="10 dígitos" defaultValue="{{ fPhone }}">
+          <sc-if value="{{ fErr }}" hint-placeholder-val="{{ false }}"><span class="err">Escribe un celular de 10 dígitos.</span></sc-if>
+          <sc-if value="{{ fNoErr }}" hint-placeholder-val="{{ true }}"><span class="help">Lo usaremos para preparar los mensajes de WhatsApp.</span></sc-if>
+        </div>
+        <sc-if value="{{ fDup }}" hint-placeholder-val="{{ false }}">
+          <div class="alert a-warn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"></path><path d="M12 10v4M12 17.5h.01"></path></svg>
+            <div style="flex: 1"><b>¿Es el mismo cliente?</b>Ya existe <b style="display: inline">Juan Pérez Ramírez</b> con el número 33 1458 2290 y 2 vehículos.
+              <div class="row" style="margin-top: 10px"><button class="btn btn-s btn-sm" onClick="{{ to.detalle }}">Abrir cliente existente</button><button class="btn btn-g btn-sm" onClick="{{ save }}">Registrar de todos modos</button></div>
+            </div></div>
+        </sc-if>
+        <div class="formbar">
+          <button class="btn btn-g" onClick="{{ to.lista }}">Cancelar</button>
+          <button class="btn btn-p" onClick="{{ save }}">Guardar cliente</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- DETALLE -->
+  <sc-if value="{{ is.detalle }}" hint-placeholder-val="{{ false }}">
+    <div class="head">
+      <div class="head-t"><div class="crumb"><a href="#" onClick="{{ to.listaL }}">Clientes</a><span>›</span><span>Juan Pérez Ramírez</span></div>
+        <div class="row" style="gap: 14px"><div class="av" style="width: 52px; height: 52px; font-size: 18px">JP</div><div><h1>Juan Pérez Ramírez</h1><span class="muted">Cliente desde marzo 2024</span></div></div></div>
+      <div class="actions">
+        <button class="btn btn-s" onClick="{{ to.form }}">Editar</button>
+        <button class="btn btn-p" onClick="{{ newService }}">Nuevo servicio</button>
+      </div>
+    </div>
+    <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+      <div class="alert a-ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><div><b>Cliente guardado (simulación)</b>En el prototipo no se guarda información real.</div></div>
+    </sc-if>
+    <div class="two">
+      <div class="stack" style="gap: 20px">
+        <div class="card">
+          <div class="card-t"><h3>Vehículos</h3><button class="btn btn-s btn-sm" onClick="{{ addCar }}">+ Agregar vehículo</button></div>
+          <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
+            <div class="inset stack" style="gap: 10px">
+              <div class="between"><div><div style="font-weight: 600; font-size: 16px">Nissan Versa 2018</div><div class="faint">Placas JKL-482-B · 86,400 km</div></div></div>
+              <div class="row"><span class="faint">Servicio actual:</span><span class="tag t-amber">Esperando autorización</span></div>
+              <div class="row"><button class="btn btn-s btn-sm" onClick="{{ openCar }}">Ver vehículo e historial</button><button class="btn btn-g btn-sm" onClick="{{ openService }}">Servicio actual</button></div>
+            </div>
+            <div class="inset stack" style="gap: 10px">
+              <div><div style="font-weight: 600; font-size: 16px">Toyota Hilux 2020</div><div class="faint">Placas JTR-215-C · 52,100 km</div></div>
+              <div class="row"><span class="faint">Servicio actual:</span><span class="tag t-gray">Recibido</span></div>
+              <div class="row"><button class="btn btn-s btn-sm" onClick="{{ openCar }}">Ver vehículo e historial</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card flat">
+          <div class="card-t" style="padding: 18px 20px"><h3>Servicios recientes</h3></div>
+          <div class="list" style="border-top: 1px solid #30353C">
+            <button class="lrow" onClick="{{ openService }}"><div class="c-main"><span class="t1">Ruido al frenar</span><span class="t2">Nissan Versa 2018 · 22 nov 2026</span></div><span class="tag t-amber">Esperando autorización</span></button>
+            <button class="lrow" onClick="{{ openService }}"><div class="c-main"><span class="t1">Revisión de suspensión</span><span class="t2">Toyota Hilux 2020 · 24 nov 2026</span></div><span class="tag t-gray">Recibido</span></button>
+            <button class="lrow" onClick="{{ openService }}"><div class="c-main"><span class="t1">Afinación menor</span><span class="t2">Nissan Versa 2018 · 12 jun 2026</span></div><span class="tag t-gray">Entregado</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Contacto</h3>
+        <div class="kv" style="grid-template-columns: 1fr"><div><span>Celular</span><b class="num">33 1458 2290</b></div><div><span>Vehículos</span><b>2</b></div><div><span>Saldo pendiente</span><b style="color: #FF6B6B" class="num">$3,650</b></div></div>
+        <a class="btn btn-wa btn-block" href="#" onClick="{{ wa }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>Escribir por WhatsApp</a>
+        <span class="faint">Abre WhatsApp con el número del cliente (simulado).</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" style="align-self: flex-start">{{ toast }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":null},"go":{"editor":null},"sub":{"editor":null},"$preview":{"width":1200,"height":1100}}'>
+class Component extends DCLogic {
+  state = { sub: 'lista', q: '', listDemo: 'full', fDemo: 'ok', saved: false, toast: '' };
+  renderVals() {
+    const s = this.state;
+    const P = this.props;
+    const sub = P.go ? (P.sub || 'lista') : s.sub;
+    const nav = (x) => { this.setState({ toast: '' }); if (P.go) P.go('clientes', x); else this.setState({ sub: x }); };
+    const ext = (scr, sub2) => { if (P.go) P.go(scr, sub2); else this.setState({ toast: 'En el prototipo principal esto abre: ' + scr }); };
+    const all = [
+      ['JP', 'Juan Pérez Ramírez', '33 1458 2290', '2 vehículos', '22 nov 2026'],
+      ['ML', 'María López Gutiérrez', '33 2087 6614', '1 vehículo', '23 nov 2026'],
+      ['RS', 'Roberto Sánchez', '33 3901 1175', '1 vehículo', '20 nov 2026'],
+      ['AM', 'Ana Martínez', '33 1766 4402', '1 vehículo', '18 nov 2026'],
+      ['LO', 'Luis Ortega', '33 2650 9033', '2 vehículos', '24 nov 2026'],
+      ['CR', 'Carmen Ruiz', '33 3122 7741', '1 vehículo', '17 nov 2026'],
+      ['LD', 'Laura Díaz', '33 1904 5528', '1 vehículo', '24 nov 2026']
+    ];
+    const q = s.q.trim().toLowerCase();
+    const qd = q.replace(/\s/g, '');
+    let rows = all.filter((r) => !q || r[1].toLowerCase().indexOf(q) >= 0 || (qd && r[2].replace(/\s/g, '').indexOf(qd) >= 0));
+    if (s.listDemo === 'none') rows = [];
+    const noClients = s.listDemo === 'none';
+    const found = !noClients && q.length > 0 && rows.length === 1 && /\d/.test(q);
+    const fErr = s.fDemo === 'err'; const fDup = s.fDemo === 'dup';
+    const to = { lista: () => nav('lista'), detalle: () => nav('detalle'), form: () => nav('form'), listaL: (e) => { e.preventDefault(); nav('lista'); } };
+    return {
+      standalone: !P.go,
+      is: { lista: sub === 'lista', detalle: sub === 'detalle', form: sub === 'form' },
+      c: { lista: sub === 'lista' ? 'on' : '', detalle: sub === 'detalle' ? 'on' : '', form: sub === 'form' ? 'on' : '',
+           full: s.listDemo === 'full' && !q ? 'on' : '', found: found ? 'on' : '', none: noClients ? 'on' : '',
+           fOk: s.fDemo === 'ok' ? 'on' : '', fErr: fErr ? 'on' : '', fDup: fDup ? 'on' : '' },
+      st: {
+        full: () => this.setState({ listDemo: 'full', q: '' }),
+        found: () => this.setState({ listDemo: 'full', q: '33 1458' }),
+        none: () => this.setState({ listDemo: 'none', q: '' }),
+        fOk: () => this.setState({ fDemo: 'ok' }), fErr: () => this.setState({ fDemo: 'err' }), fDup: () => this.setState({ fDemo: 'dup' })
+      },
+      to, q: s.q, onQ: (e) => this.setState({ q: e.target.value, listDemo: 'full' }),
+      rows: rows.map((r) => ({ ini: r[0], name: r[1], phone: r[2], cars: r[3], last: r[4] })),
+      countLabel: noClients ? 'Sin clientes registrados' : all.length + ' clientes registrados',
+      noClients, noResults: !noClients && rows.length === 0, hasRows: rows.length > 0, found,
+      fErr, fNoErr: !fErr, fDup, errCls: fErr ? 'bad' : '', fKey: s.fDemo,
+      fName: fErr ? '' : (fDup ? 'Juan Pérez' : 'Pedro Gómez Lara'),
+      fPhone: fErr ? '33 145' : (fDup ? '33 1458 2290' : '33 2290 7713'),
+      save: () => { if (fErr) return; this.setState({ saved: true, fDemo: 'ok' }); nav('detalle'); },
+      saved: s.saved && sub === 'detalle',
+      newService: () => ext('servicios', 'nuevo'),
+      openCar: () => ext('vehiculo', 'detalle'),
+      addCar: () => ext('vehiculo', 'form'),
+      openService: () => ext('servicio', 'resumen'),
+      wa: (e) => { e.preventDefault(); this.setState({ toast: 'Simulación: aquí se abriría WhatsApp con el 33 1458 2290.' }); },
+      toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

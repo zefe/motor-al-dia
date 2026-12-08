@@ -18,20 +18,13 @@ Spec Driven Design using the `/spec` and `/spec-impl` skills, following https://
 npx skills@latest add Klerith/fernando-skills
 ```
 
-## Commands
+## Skills
+Usar siempre /frontend-design para diseñar la interfaz del usuario. 
 
-```bash
-npm run dev
-npm run build
-npm run lint
-npx tsc --noEmit   # type-check only
-```
-
-No test runner is configured.
 
 ## Architecture
 
-Next.js 16 App Router (`app/`, no `src/`), React 19, strict TypeScript, Tailwind CSS 4. `@/*` maps to the repo root. Route prop types use Next's generated global helpers (`LayoutProps<"/">`, `PageProps<...>`), not hand-written interfaces. `references/` is empty for now.
+Next.js 16 App Router (`app/`, no `src/`), React 19, strict TypeScript, Tailwind CSS 4. `@/*` maps to the repo root. Route prop types use Next's generated global helpers (`LayoutProps<"/">`, `PageProps<...>`), not hand-written interfaces. `references/prototipo-sistema-visual.css` is the untouched stylesheet from the prototype in `templates/`; `app/globals.css` is its port (tokens in `:root` + `@theme inline`, components in `@layer components`, `.grid` renamed `.grid-auto`, font families via `--ff-sans`/`--ff-display`/`--ff-logo`). Tailwind preflight is deliberately not imported (only `theme.css` + `utilities.css`) so browser defaults match the prototype. Fonts are local (`app/fonts/`, next/font/local): Inter (body), Barlow (headings/numbers), Poppins italic 700 (logo only). Dark theme only.
 
 Flags in `next.config.ts` that change how code must be written (docs under `node_modules/next/dist/docs/01-app/`):
 
