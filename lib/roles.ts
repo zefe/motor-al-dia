@@ -26,12 +26,17 @@ export const ACCESS: Record<Role, Section[]> = {
   mechanic: ["dashboard", "services", "vehicles"],
 };
 
-export const USERS: Record<Role, { name: string; roleLabel: string; initials: string }> = {
-  owner: { name: "Ricardo Flores", roleLabel: "Dueño", initials: "RF" },
-  receptionist: { name: "Paola Medina", roleLabel: "Recepcionista", initials: "PM" },
-  mechanic: { name: "José Luis Ramos", roleLabel: "Mecánico", initials: "JR" },
-  admin: { name: "Equipo Motor al Día", roleLabel: "Administrador", initials: "MD" },
+export const USERS: Record<Role, { name: string; firstName: string; roleLabel: string; initials: string }> = {
+  owner: { name: "Ricardo Flores", firstName: "Ricardo", roleLabel: "Dueño", initials: "RF" },
+  receptionist: { name: "Paola Medina", firstName: "Paola", roleLabel: "Recepcionista", initials: "PM" },
+  mechanic: { name: "José Luis Ramos", firstName: "José Luis", roleLabel: "Mecánico", initials: "JR" },
+  admin: { name: "Equipo Motor al Día", firstName: "Equipo", roleLabel: "Administrador", initials: "MD" },
 };
+
+// Nombre bajo el logo y en la barra superior.
+export function orgNameFor(role: Role): string {
+  return role === "admin" ? "Panel de la plataforma" : "Taller Mecánico El Pistón";
+}
 
 // Etiquetas del selector «Ver como».
 export const ROLE_OPTIONS: Record<Role, string> = {

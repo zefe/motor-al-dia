@@ -283,8 +283,9 @@
   .proto{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#2B1B0C;color:#FFD3B0;font-size:13px;padding:7px 14px;border-bottom:1px solid #4A2D12;text-align:center}
 
   /* ===== Estructura de la app ===== */
-  .app-wrap{container:app/inline-size;width:100%;min-height:100vh;background:var(--bg)}
-  .app{display:flex;min-height:calc(100vh - 34px);align-items:stretch}
+  .app-wrap{container:app/inline-size;width:100%;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+  /* Ocupa el alto que deja la banda de prototipo (el original restaba 34px fijos). */
+  .app{display:flex;flex:1 0 auto;align-items:stretch}
   .side{width:252px;flex:0 0 252px;background:var(--surf);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:4px}
   .brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
   .logo{width:38px;height:38px;border-radius:10px;background:var(--or);color:#1A0E03;display:flex;align-items:center;justify-content:center;font:800 18px var(--ff-display)}
@@ -293,6 +294,9 @@
   .nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--tx2);font:500 15px var(--ff-sans);background:transparent;border:0;cursor:pointer;width:100%;text-align:left}
   .nav:hover{background:var(--card);color:var(--tx)}
   .nav.on{background:var(--or-t);color:var(--or)}
+  /* Las entradas del menú son <a> (Link): .pc a no debe pintarlas de naranja. */
+  .pc a.nav{color:var(--tx2)} .pc a.nav:hover{color:var(--tx)} .pc a.nav.on{color:var(--or)}
+  .nav:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
   .nav-sec{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;padding:16px 12px 6px}
   .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
   .main{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
@@ -301,8 +305,11 @@
   .mob-brand{display:none}
   .content{flex:1;container-type:inline-size;min-width:0}
   .bnav{display:none;position:sticky;bottom:0;z-index:20;background:var(--surf);border-top:1px solid var(--line);padding:6px 6px 10px;justify-content:space-around}
-  .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;border:0;background:transparent;color:var(--tx3);font:600 11.5px var(--ff-sans);cursor:pointer;border-radius:10px}
-  .bnav button.on{color:var(--or)}
+  /* Los accesos son <a> (Link) y «Más» es <button>: mismo estilo; .pc .bnav a gana a .pc a. */
+  .bnav button,.pc .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;border:0;background:transparent;color:var(--tx3);font:600 11.5px var(--ff-sans);cursor:pointer;border-radius:10px}
+  .pc .bnav a:hover{color:var(--tx)}
+  .bnav button.on,.pc .bnav a.on{color:var(--or)}
+  .bnav button:focus-visible,.bnav a:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
   .sheet-back{position:fixed;inset:0;background:rgba(5,6,8,.7);z-index:40;display:flex;align-items:flex-end}
   .sheet{background:var(--surf);width:100%;border-radius:18px 18px 0 0;border-top:1px solid var(--line);padding:10px 16px 24px;display:flex;flex-direction:column;gap:4px;max-height:85%;overflow:auto}
   .grab{width:44px;height:5px;border-radius:9px;background:#454B54;margin:4px auto 10px}
@@ -310,7 +317,7 @@
   .rolebox .inp{min-height:40px;width:auto;font-size:14px;padding:6px 36px 6px 12px}
 
   /* ===== Acceso (Acceso.dc.html): estilos inline del prototipo pasados a clases ===== */
-  .auth{container-type:inline-size;font-family:var(--ff-logo);background:#0D0E15;display:flex;flex-wrap:wrap;min-height:max(600px,calc(100vh - 34px))}
+  .auth{container-type:inline-size;font-family:var(--ff-logo);background:#0D0E15;display:flex;flex-wrap:wrap;flex:1 0 auto;min-height:600px}
   .auth-brand{flex:46 1 380px;max-width:100%;position:relative;overflow:hidden;background:#121319;border-right:1px solid #23252C;display:flex;flex-direction:column;padding:clamp(32px,6vh,72px) clamp(24px,4vw,64px) 0}
   .auth-glow{position:absolute;left:0;right:0;bottom:0;height:55%;pointer-events:none;background:radial-gradient(ellipse 55% 50% at 30% 100%,rgba(255,122,26,.18),rgba(255,122,26,0) 70%)}
   .auth-hero{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:1;padding-bottom:clamp(24px,4vh,40px)}
