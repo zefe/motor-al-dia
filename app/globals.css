@@ -23,6 +23,7 @@
   --ff-logo:var(--font-poppins),sans-serif;
 }
 
+/* Tokens expuestos a Tailwind: bg-card, text-tx2, border-line, text-or, font-display, rounded-card… */
 @theme inline {
   --color-bg: var(--bg);
   --color-surf: var(--surf);
