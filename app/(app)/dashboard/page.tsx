@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RoleGate } from "@/components/shell/RoleGate";
 import { getRole } from "@/lib/session";
 import { USERS } from "@/lib/roles";
 
 export const metadata: Metadata = { title: "Inicio · Motor al Día" };
 
-// Panel de inicio (Panel.dc.html). Paso 5: solo el encabezado.
+// Panel de inicio (Panel.dc.html). Por ahora solo el encabezado.
 export default function DashboardPage() {
   return (
-    <div className="screen">
-      <div className="head">
-        <div className="head-t">
-          <span className="faint">Martes 24 de noviembre</span>
-          <Suspense fallback={<h1>Buenos días</h1>}>
-            <Greeting />
-          </Suspense>
+    <Suspense fallback={<div className="screen" />}>
+      <RoleGate section="dashboard">
+        <div className="screen">
+          <div className="head">
+            <div className="head-t">
+              <span className="faint">Martes 24 de noviembre</span>
+              <Greeting />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </RoleGate>
+    </Suspense>
   );
 }
 

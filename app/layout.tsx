@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
-import { ProtoBar } from "@/components/shell/ProtoBar";
+import { ProtoBar, ProtoBarPlaceholder } from "@/components/shell/ProtoBar";
 import { getRole } from "@/lib/session";
 import "./globals.css";
 
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="pc">
         <div className="app-wrap">
           {/* El rol viene de la cookie (request-time): va detrás de <Suspense>. */}
-          <Suspense fallback={<ProtoBar />}>
+          <Suspense fallback={<ProtoBarPlaceholder />}>
             <RoleProtoBar />
           </Suspense>
           {children}
