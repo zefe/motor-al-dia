@@ -1,7 +1,29 @@
 // Página temporal: muestra el sistema visual mientras no existan pantallas reales.
+import { LogoFull, LogoMark } from "@/components/brand/Logo";
+import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/lib/nav";
+
+const ICONS: IconName[] = [
+  "home", "users", "calendar", "wrench", "store", "building", "box", "badge", "clock", "logout",
+  "menu", "info", "padlock", "mail", "lock", "eye", "eye-off", "plus", "arrow-right", "car",
+];
+
 export default function Home() {
   return (
     <main className="screen">
+      <div className="card">
+        <h3>Marca e iconos (paso 2, temporal)</h3>
+        <div className="row" style={{ gap: 24, alignItems: "center" }}>
+          <LogoFull className="text-[21px]" />
+          <LogoFull className="text-[36px]" />
+          <LogoMark className="h-9 w-auto" label="Motor al Día" />
+        </div>
+        <div className="row" style={{ gap: 16 }}>
+          {ICONS.map((name) => (
+            <span key={name} title={name} className="text-tx2"><Icon name={name} size={24} /></span>
+          ))}
+        </div>
+      </div>
       <div className="head">
         <div className="head-t">
           <span className="crumb">Sistema visual</span>
