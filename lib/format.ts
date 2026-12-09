@@ -1,0 +1,24 @@
+// Formatos de texto visibles: teléfonos, dinero y kilometraje.
+
+export function digits(value: string): string {
+  return value.replace(/\D/g, "");
+}
+
+// "3314582290" → "33 1458 2290"
+export function formatPhone(phone: string): string {
+  const d = digits(phone);
+  if (d.length !== 10) return phone;
+  return `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}`;
+}
+
+const thousands = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+// 4650 → "$4,650"
+export function formatMoney(amount: number): string {
+  return `$${thousands.format(amount)}`;
+}
+
+// 86400 → "86,400 km"
+export function formatKm(km: number): string {
+  return `${thousands.format(km)} km`;
+}

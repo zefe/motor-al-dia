@@ -189,6 +189,7 @@
   .c-end{flex:0 0 auto;margin-left:auto;display:flex;gap:8px;align-items:center}
   .lrow .t1{font-weight:600}
   .lrow .t2{color:var(--tx2);font-size:13px}
+  .pc a.lrow,.pc a.lrow:hover{color:var(--tx)}
 
   /* Tabla de presupuesto */
   .qt{width:100%;border-collapse:collapse;font-size:14px}

@@ -21,7 +21,18 @@ export type IconName =
   | "eye-off"
   | "plus"
   | "arrow-right"
-  | "car";
+  | "car"
+  | "search"
+  | "chevron-left"
+  | "chevron-right"
+  | "check"
+  | "alert-circle"
+  | "alert-triangle"
+  | "x-circle"
+  | "whatsapp"
+  | "user-plus"
+  | "history"
+  | "calendar-x";
 
 export type NavItem = {
   section: Section;
