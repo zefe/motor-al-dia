@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { ProtoBar, ProtoBarPlaceholder } from "@/components/shell/ProtoBar";
+import { getRole } from "@/lib/session";
 import "./globals.css";
 
 // Cuerpo de texto.
@@ -45,7 +48,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${inter.variable} ${barlow.variable} ${poppins.variable}`}
     >
-      <body className="pc">{children}</body>
+      <body className="pc">
+        <div className="app-wrap">
+          {/* El rol viene de la cookie (request-time): va detrás de <Suspense>. */}
+          <Suspense fallback={<ProtoBarPlaceholder />}>
+            <RoleProtoBar />
+          </Suspense>
+          {children}
+        </div>
+      </body>
     </html>
   );
+}
+
+async function RoleProtoBar() {
+  const role = await getRole();
+  return <ProtoBar role={role} />;
 }

@@ -12,7 +12,16 @@ export type IconName =
   | "badge"
   | "clock"
   | "logout"
-  | "menu";
+  | "menu"
+  | "info"
+  | "padlock"
+  | "mail"
+  | "lock"
+  | "eye"
+  | "eye-off"
+  | "plus"
+  | "arrow-right"
+  | "car";
 
 export type NavItem = {
   section: Section;
