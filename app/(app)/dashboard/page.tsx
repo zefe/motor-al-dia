@@ -6,9 +6,12 @@ import { RecentServices } from "@/components/dashboard/RecentServices";
 import { TodayList, UpcomingAppointments } from "@/components/dashboard/SidePanels";
 import { RoleGate } from "@/components/shell/RoleGate";
 import { Icon } from "@/components/ui/Icon";
-import { APPOINTMENTS, KPIS, RECENT_SERVICES, TODAY_ITEMS, TODAY_LABEL } from "@/lib/mock/dashboard";
+import { addDays, formatLong, formatShort } from "@/lib/date";
+import { getClient, getVehicle, vehicleName } from "@/lib/mock/clients";
+import { buildKpis, RECENT_SERVICES, TODAY_ITEMS, type UpcomingRow } from "@/lib/mock/dashboard";
+import { appointmentsOn, upcomingAppointments } from "@/lib/mock/schedule";
 import { USERS } from "@/lib/roles";
-import { getRole } from "@/lib/session";
+import { getRole, getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Inicio · Motor al Día" };
 
@@ -27,13 +30,29 @@ async function Dashboard() {
   const role = await getRole();
   // El mecánico no agenda, no cobra ni da de alta: sin acciones ni indicadores de dinero/citas.
   const canOperate = role !== "mechanic";
-  const kpis = KPIS.filter((kpi) => canOperate || !kpi.ownerOnly);
+  // Fecha, «Citas de hoy» y «Próximas citas» salen de la agenda (lib/mock/schedule.ts).
+  const today = await getToday();
+  const todays = appointmentsOn(today, today).filter((a) => a.status !== "Cancelada");
+  const toReceive = todays.filter((a) => a.status === "Programada").length;
+  const kpis = buildKpis(todays.length, toReceive).filter((kpi) => canOperate || !kpi.ownerOnly);
+  const tomorrow = addDays(today, 1);
+  const upcoming: UpcomingRow[] = upcomingAppointments(2).map((a) => {
+    const vehicle = getVehicle(a.vehicleId);
+    return {
+      id: a.id,
+      time: a.time,
+      client: getClient(a.clientId)?.name ?? "",
+      car: vehicle ? vehicleName(vehicle) : "",
+      reason: a.reason,
+      day: a.date === today ? "Hoy" : a.date === tomorrow ? "Mañana" : formatShort(a.date),
+    };
+  });
 
   return (
     <div className="screen">
       <div className="head">
         <div className="head-t">
-          <span className="faint">{TODAY_LABEL}</span>
+          <span className="faint">{formatLong(today)}</span>
           <h1>Buenos días, {USERS[role].firstName}</h1>
         </div>
         {canOperate && (
@@ -68,7 +87,7 @@ async function Dashboard() {
       <div className="two">
         <RecentServices services={RECENT_SERVICES} />
         <div className="stack gap-5">
-          {canOperate && <UpcomingAppointments appointments={APPOINTMENTS} />}
+          {canOperate && <UpcomingAppointments appointments={upcoming} />}
           <TodayList items={TODAY_ITEMS} />
         </div>
       </div>

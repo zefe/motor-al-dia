@@ -13,7 +13,8 @@ export type ServiceStatus =
 
 export type RecentService = { id: string; car: string; client: string; plate: string; status: ServiceStatus };
 
-export type Appointment = { time: string; client: string; car: string; reason: string; day: string };
+// Fila de «Próximas citas»; sale de lib/mock/schedule.ts.
+export type UpcomingRow = { id: string; time: string; client: string; car: string; reason: string; day: string };
 
 export type KpiTone = "amber" | "blue" | "green" | "coral";
 
@@ -27,10 +28,24 @@ export type Kpi = {
   tone: KpiTone;
 };
 
-export const TODAY_LABEL = "Martes 24 de noviembre";
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
-export const KPIS: Kpi[] = [
-  { label: "Citas de hoy", value: "03", hint: "2 vehículos por recibir", href: "/schedule", ownerOnly: true, tone: "amber" },
+// «Citas de hoy» sale de la agenda: citas no canceladas del día y cuántas siguen por recibir.
+export function buildKpis(todayCount: number, toReceive: number): Kpi[] {
+  return [
+    {
+      label: "Citas de hoy",
+      value: pad2(todayCount),
+      hint: `${toReceive} ${toReceive === 1 ? "vehículo" : "vehículos"} por recibir`,
+      href: "/schedule",
+      ownerOnly: true,
+      tone: "amber",
+    },
+    ...KPIS,
+  ];
+}
+
+const KPIS: Kpi[] = [
   { label: "En proceso", value: "04", hint: "Servicios activos", href: "/services", ownerOnly: false, tone: "blue" },
   { label: "Listos para entrega", value: "02", hint: "Clientes por avisar", href: "/services", ownerOnly: false, tone: "green" },
   { label: "Saldo pendiente", value: "$4,850", hint: "En 3 servicios", href: "/services", ownerOnly: true, tone: "coral" },
@@ -51,7 +66,3 @@ export const TODAY_ITEMS: TodayItem[] = [
   { title: "Nissan Versa 2018", detail: "Nueva versión del presupuesto sin respuesta", tag: "Esperando", tagClass: "t-amber" },
 ];
 
-export const APPOINTMENTS: Appointment[] = [
-  { time: "10:00", client: "Carmen Ruiz", car: "Ford Ranger 2017", reason: "Revisión general", day: "Hoy" },
-  { time: "10:00", client: "Pedro Gómez", car: "Nissan Sentra 2019", reason: "Servicio de 20,000 km", day: "Hoy" },
-];

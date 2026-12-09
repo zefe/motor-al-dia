@@ -77,6 +77,52 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="16.5" cy="14" r="1" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </>
+  ),
+  "chevron-left": <path d="M15 6l-6 6 6 6" />,
+  "chevron-right": <path d="M9 6l6 6-6 6" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  "alert-circle": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6M12 16.5h.01" />
+    </>
+  ),
+  "alert-triangle": (
+    <>
+      <path d="M12 3l10 18H2L12 3z" />
+      <path d="M12 10v4M12 17.5h.01" />
+    </>
+  ),
+  "x-circle": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9 9l6 6M15 9l-6 6" />
+    </>
+  ),
+  whatsapp: <path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" />,
+  "user-plus": (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6" />
+    </>
+  ),
+  history: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  "calendar-x": (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M9 14l6 4M15 14l-6 4" />
+    </>
+  ),
 };
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "children"> & {

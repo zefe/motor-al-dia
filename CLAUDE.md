@@ -8,15 +8,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Motor Al Dia: a platform for automotive repair shops to manage their operations independently. Project docs are written in Spanish.
 
-The code is still the unmodified `create-next-app` scaffold; no domain code exists yet.
+Visual-only MVP: no real auth, backend, database or persistence. The prototype in `references/templates/` (`prototipo/`, `capturas/`, `brand/`) is the source of truth for screens.
 
 ## Workflow
 
-Spec Driven Design using the `/spec` and `/spec-impl` skills, following https://github.com/Klerith/fernando-skills. They are not installed yet (no `.claude/skills` or `.agents`); install them with:
+Spec Driven Design with the `/spec` and `/spec-impl` skills (https://github.com/Klerith/fernando-skills), installed in `.claude/skills/` and `.agents/skills/`. Specs live in `specs/NN-slug.md`; `specs/.spec-config.yml` sets `AutoCreateBranch: true` (branch `spec-NN-slug`) and `AutoCommitSteps: false`.
 
-```bash
-npx skills@latest add Klerith/fernando-skills
-```
+Spec status:
+
+- SPEC 01 `01-shell-acceso-panel` — implemented and merged (PR #4, #5); acceptance criteria not yet checked off.
+- SPEC 02 `02-clientes-vehiculos-agenda` — draft (Borrador).
+- SPEC 03 — servicios, detalle, diagnóstico, presupuesto, pagos, WhatsApp, vista del cliente (pending).
+- SPEC 04 — equipo, horarios, tienda y administración (pending).
 
 ## Skills
 Usar siempre /frontend-design para diseñar la interfaz del usuario. 
@@ -25,6 +28,14 @@ Usar siempre /frontend-design para diseñar la interfaz del usuario.
 ## Architecture
 
 Next.js 16 App Router (`app/`, no `src/`), React 19, strict TypeScript, Tailwind CSS 4. `@/*` maps to the repo root. Route prop types use Next's generated global helpers (`LayoutProps<"/">`, `PageProps<...>`), not hand-written interfaces. `references/prototipo-sistema-visual.css` is the untouched stylesheet from the prototype in `templates/`; `app/globals.css` is its port (tokens in `:root` + `@theme inline`, components in `@layer components`, `.grid` renamed `.grid-auto`, font families via `--ff-sans`/`--ff-display`/`--ff-logo`). Tailwind preflight is deliberately not imported (only `theme.css` + `utilities.css`) so browser defaults match the prototype. Fonts are local (`app/fonts/`, next/font/local): Inter (body), Barlow (headings/numbers), Poppins italic 700 (logo only). Dark theme only.
+
+App layout (from SPEC 01):
+
+- Simulated role in cookie `mad-role` (`lib/roles.ts`, `lib/session.ts` `getRole()` is server-only and request-time, so call it inside `<Suspense>`; changed via the `app/actions/role.ts` server action from `components/shell/ProtoBar.tsx`). Roles `owner | receptionist | mechanic | admin`; section access map `ACCESS` in `lib/roles.ts`.
+- `lib/nav.ts`: per-role menu. `app/(app)/layout.tsx`: shell (`Sidebar`, `TopBar`, and on mobile `BottomNav` with the «Más» sheet).
+- `components/shell/RoleGate.tsx` blocks routes a role can't see; `app/(app)/[...pending]/page.tsx` + `ComingSoon` stub any section not built yet. Building a section means adding its real route, which takes precedence over the catch-all.
+- Mock data in `lib/mock/*.ts`. Shared SVG icons in `components/ui/Icon.tsx`, logo in `components/brand/Logo.tsx`.
+- No new npm dependencies so far; keep it that way unless a spec decides otherwise.
 
 Flags in `next.config.ts` that change how code must be written (docs under `node_modules/next/dist/docs/01-app/`):
 
