@@ -1,8 +1,8 @@
 // Columna derecha del panel (Panel.dc.html): «Próximas citas» y «Para hoy».
 import Link from "next/link";
-import type { Appointment, TodayItem } from "@/lib/mock/dashboard";
+import type { TodayItem, UpcomingRow } from "@/lib/mock/dashboard";
 
-export function UpcomingAppointments({ appointments }: { appointments: Appointment[] }) {
+export function UpcomingAppointments({ appointments }: { appointments: UpcomingRow[] }) {
   return (
     <div className="card">
       <div className="card-t">
@@ -13,7 +13,7 @@ export function UpcomingAppointments({ appointments }: { appointments: Appointme
       </div>
       <div className="stack gap-[10px]">
         {appointments.map((a) => (
-          <Link key={a.client} href="/schedule" className="appt">
+          <Link key={a.id} href={`/schedule/${a.id}`} className="appt">
             <div className="row min-w-0 flex-nowrap gap-[14px]">
               <div className="num w-[52px] text-[17px] font-semibold">{a.time}</div>
               <div className="min-w-0">
