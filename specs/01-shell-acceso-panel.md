@@ -1,6 +1,6 @@
 # SPEC 01 — Shell de la app, acceso y panel de inicio (MVP visual)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** —
 > **Date:** 2026-12-07
 > **Objective:** Construir en Next.js la pantalla de acceso, el shell con navegación por rol (escritorio y celular) y el panel de inicio, fieles al prototipo de `references/templates/`, solo en su parte visual.
