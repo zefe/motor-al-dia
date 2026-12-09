@@ -6,12 +6,12 @@ import { RecentServices } from "@/components/dashboard/RecentServices";
 import { TodayList, UpcomingAppointments } from "@/components/dashboard/SidePanels";
 import { RoleGate } from "@/components/shell/RoleGate";
 import { Icon } from "@/components/ui/Icon";
-import { addDays, formatLong, formatShort, todayISO } from "@/lib/date";
+import { addDays, formatLong, formatShort } from "@/lib/date";
 import { getClient, getVehicle, vehicleName } from "@/lib/mock/clients";
 import { buildKpis, RECENT_SERVICES, TODAY_ITEMS, type UpcomingRow } from "@/lib/mock/dashboard";
 import { appointmentsOn, upcomingAppointments } from "@/lib/mock/schedule";
 import { USERS } from "@/lib/roles";
-import { getRole } from "@/lib/session";
+import { getRole, getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Inicio · Motor al Día" };
 
@@ -31,7 +31,7 @@ async function Dashboard() {
   // El mecánico no agenda, no cobra ni da de alta: sin acciones ni indicadores de dinero/citas.
   const canOperate = role !== "mechanic";
   // Fecha, «Citas de hoy» y «Próximas citas» salen de la agenda (lib/mock/schedule.ts).
-  const today = todayISO();
+  const today = await getToday();
   const todays = appointmentsOn(today, today).filter((a) => a.status !== "Cancelada");
   const toReceive = todays.filter((a) => a.status === "Programada").length;
   const kpis = buildKpis(todays.length, toReceive).filter((kpi) => canOperate || !kpi.ownerOnly);

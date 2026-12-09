@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppointmentActions } from "@/components/schedule/AppointmentActions";
 import { RoleGate } from "@/components/shell/RoleGate";
-import { formatLong, formatShort, todayISO } from "@/lib/date";
+import { formatLong, formatShort } from "@/lib/date";
 import { formatPhone } from "@/lib/format";
 import { getClient, getVehicle, vehicleName } from "@/lib/mock/clients";
 import { getAppointment } from "@/lib/mock/schedule";
 import { USERS } from "@/lib/roles";
-import { getRole } from "@/lib/session";
+import { getRole, getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Cita · Motor al Día" };
 
@@ -29,7 +29,7 @@ async function AppointmentDetail({
 }: Pick<PageProps<"/schedule/[id]">, "params" | "searchParams">) {
   const { id } = await params;
   const { saved } = await searchParams;
-  const appt = getAppointment(id, todayISO());
+  const appt = getAppointment(id, await getToday());
   if (!appt) notFound();
   const client = getClient(appt.clientId);
   const vehicle = getVehicle(appt.vehicleId);

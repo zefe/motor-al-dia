@@ -6,8 +6,9 @@ import { MonthCalendar } from "@/components/schedule/MonthCalendar";
 import { RoleGate } from "@/components/shell/RoleGate";
 import { Alert } from "@/components/ui/Alert";
 import { Icon } from "@/components/ui/Icon";
-import { isValidISO, isValidMonth, monthOf, todayISO } from "@/lib/date";
+import { isValidISO, isValidMonth, monthOf } from "@/lib/date";
 import { datesWithAppointments } from "@/lib/mock/schedule";
+import { getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agenda · Motor al Día" };
 
@@ -24,7 +25,7 @@ export default function SchedulePage({ searchParams }: PageProps<"/schedule">) {
 
 async function Schedule({ searchParams }: Pick<PageProps<"/schedule">, "searchParams">) {
   const { date: dateParam, month: monthParam, saved } = await searchParams;
-  const today = todayISO();
+  const today = await getToday();
   // Sin parámetros, o con una fecha inválida: hoy y su mes.
   const date = typeof dateParam === "string" && isValidISO(dateParam) ? dateParam : today;
   const month = typeof monthParam === "string" && isValidMonth(monthParam) ? monthParam : monthOf(date);

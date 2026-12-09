@@ -3,10 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppointmentForm, type ClientOption, type DateOption } from "@/components/schedule/AppointmentForm";
 import { RoleGate } from "@/components/shell/RoleGate";
-import { dayOf, formatShort, formatWeekdayShort, todayISO } from "@/lib/date";
+import { dayOf, formatShort, formatWeekdayShort } from "@/lib/date";
 import { formatPhone } from "@/lib/format";
 import { CLIENTS, vehicleName, vehiclesOf } from "@/lib/mock/clients";
 import { getAppointment, nextOpenDays, slotsFor, type Slot } from "@/lib/mock/schedule";
+import { getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Nueva cita · Motor al Día" };
 
@@ -33,7 +34,7 @@ export default function NewAppointmentPage({ searchParams }: PageProps<"/schedul
 
 async function NewAppointment({ searchParams }: Pick<PageProps<"/schedule/new">, "searchParams">) {
   const { from, date: dateParam, time: timeParam } = await searchParams;
-  const today = todayISO();
+  const today = await getToday();
 
   const dates: DateOption[] = nextOpenDays(today, 6).map((d) => ({
     date: d,
