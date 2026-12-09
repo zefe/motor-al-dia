@@ -65,8 +65,19 @@ export function navFor(role: Role): NavItem[] {
   return WORKSHOP_NAV.filter((item) => canAccess(role, item.section));
 }
 
+// Rutas sin entrada propia en el menú: se marca la primera entrada disponible para el rol
+// (Main.dc.html: vehículo → Clientes si el rol lo tiene; si no, Servicios).
+const ACTIVE_ALIASES: Record<string, string[]> = {
+  "/vehicles": ["/clients", "/services"],
+};
+
 // Elemento activo: la entrada cuyo href es el prefijo más largo de la ruta.
 export function activeHref(items: NavItem[], pathname: string): string | null {
+  for (const [prefix, targets] of Object.entries(ACTIVE_ALIASES)) {
+    if (pathname === prefix || pathname.startsWith(prefix + "/")) {
+      return targets.find((t) => items.some((item) => item.href === t)) ?? null;
+    }
+  }
   let best: string | null = null;
   for (const { href } of items) {
     const matches = pathname === href || pathname.startsWith(href + "/");
