@@ -1,6 +1,6 @@
 // Clientes, vehículos y servicios ficticios (Clientes.dc.html, Vehiculos.dc.html, Agenda.dc.html).
 // Sin persistencia: guardar en los formularios es simulado y no cambia estos datos.
-import { digits } from "@/lib/format";
+import { digits, formatPhone } from "@/lib/format";
 import type { ServiceStatus } from "@/lib/mock/dashboard";
 
 export type Client = {
@@ -169,3 +169,6 @@ export function searchClients<T extends Pick<Client, "name" | "phone">>(q: strin
   const d = digits(q);
   return clients.filter((c) => fold(c.name).includes(text) || (d.length > 0 && c.phone.includes(d)));
 }
+
+// Opciones del select «Cliente propietario» del formulario de vehículo.
+export const OWNER_OPTIONS = CLIENTS.map((c) => ({ id: c.id, label: `${c.name} · ${formatPhone(c.phone)}` }));
