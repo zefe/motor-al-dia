@@ -4,17 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { searchClients } from "@/lib/mock/clients";
+import { searchClients, type ClientOption } from "@/lib/mock/clients";
 import type { Slot } from "@/lib/mock/schedule";
-
-export type ClientOption = {
-  id: string;
-  name: string;
-  initials: string;
-  phone: string; // 10 dígitos, para buscar
-  phoneLabel: string;
-  vehicles: { id: string; label: string }[]; // «Nissan Versa 2018 · JKL-482-B»
-};
 
 export type DateOption = { date: string; weekday: string; day: number; label: string }; // label: «Mié 9 dic»
 

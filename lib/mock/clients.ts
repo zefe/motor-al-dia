@@ -106,3 +106,22 @@ export function searchClients<T extends Pick<Client, "name" | "phone">>(q: strin
 
 // Opciones del select «Cliente propietario» del formulario de vehículo.
 export const OWNER_OPTIONS = CLIENTS.map((c) => ({ id: c.id, label: `${c.name} · ${formatPhone(c.phone)}` }));
+
+// Clientes con sus vehículos, para elegir en «Nueva cita» y «Recibir vehículo».
+export type ClientOption = {
+  id: string;
+  name: string;
+  initials: string;
+  phone: string; // 10 dígitos, para buscar
+  phoneLabel: string;
+  vehicles: { id: string; label: string }[]; // «Nissan Versa 2018 · JKL-482-B»
+};
+
+export const CLIENT_OPTIONS: ClientOption[] = CLIENTS.map((c) => ({
+  id: c.id,
+  name: c.name,
+  initials: c.initials,
+  phone: c.phone,
+  phoneLabel: formatPhone(c.phone),
+  vehicles: vehiclesOf(c.id).map((v) => ({ id: v.id, label: `${vehicleName(v)} · ${v.plates}` })),
+}));

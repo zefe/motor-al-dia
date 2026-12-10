@@ -6,7 +6,7 @@ import { AccessDenied } from "@/components/shell/AccessDenied";
 import { RoleGate } from "@/components/shell/RoleGate";
 import { formatShort, nowTime } from "@/lib/date";
 import { formatPhone } from "@/lib/format";
-import { getClient, getVehicle, shortName, vehicleName } from "@/lib/mock/clients";
+import { CLIENT_OPTIONS, getClient, getVehicle, shortName, vehicleName } from "@/lib/mock/clients";
 import { appointmentsOn, getAppointment, type Appointment } from "@/lib/mock/schedule";
 import { homeFor } from "@/lib/roles";
 import { getRole, getToday } from "@/lib/session";
@@ -14,7 +14,8 @@ import { getRole, getToday } from "@/lib/session";
 export const metadata: Metadata = { title: "Nuevo servicio · Motor al Día" };
 
 // Recibir vehículo (Servicios.dc.html, vista «Crear servicio»).
-// ?appointment={id} empieza con esa cita elegida.
+// ?appointment={id} empieza con esa cita; ?client={id}, en «Vehículo»; ?vehicle={id}, en «Motivo».
+// Un id que no existe se ignora.
 export default function NewServicePage({ searchParams }: PageProps<"/services/new">) {
   return (
     <Suspense fallback={<div className="screen" />}>
@@ -30,7 +31,7 @@ async function NewService({ searchParams }: Pick<PageProps<"/services/new">, "se
   const role = await getRole();
   if (role === "mechanic") return <AccessDenied homeHref={homeFor(role)} />;
 
-  const { appointment } = await searchParams;
+  const { appointment, client, vehicle } = await searchParams;
   const today = await getToday();
 
   // Solo se reciben citas «Programada»: las de hoy y, si el enlace trae una de otro día, también esa.
@@ -38,6 +39,9 @@ async function NewService({ searchParams }: Pick<PageProps<"/services/new">, "se
   const selected = requested?.status === "Programada" ? requested : undefined;
   const pending = appointmentsOn(today, today).filter((a) => a.status === "Programada");
   if (selected && selected.date !== today) pending.push(selected);
+
+  const car = typeof vehicle === "string" ? getVehicle(vehicle) : undefined;
+  const owner = car ? getClient(car.clientId) : typeof client === "string" ? getClient(client) : undefined;
 
   return (
     <div className="screen">
@@ -52,9 +56,10 @@ async function NewService({ searchParams }: Pick<PageProps<"/services/new">, "se
         </div>
       </div>
       <ReceiveForm
-        key={selected?.id ?? ""}
+        key={`${selected?.id ?? ""}|${owner?.id ?? ""}|${car?.id ?? ""}`}
         appointments={pending.map((a) => appointmentOption(a, today))}
-        initialAppointmentId={selected?.id ?? ""}
+        clients={CLIENT_OPTIONS}
+        initial={{ appointmentId: selected?.id ?? "", clientId: owner?.id ?? "", vehicleId: car?.id ?? "" }}
         now={`${today}T${nowTime()}`}
       />
     </div>

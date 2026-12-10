@@ -1,24 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AppointmentForm, type ClientOption, type DateOption } from "@/components/schedule/AppointmentForm";
+import { AppointmentForm, type DateOption } from "@/components/schedule/AppointmentForm";
 import { RoleGate } from "@/components/shell/RoleGate";
 import { dayOf, formatShort, formatWeekdayShort } from "@/lib/date";
-import { formatPhone } from "@/lib/format";
-import { CLIENTS, vehicleName, vehiclesOf } from "@/lib/mock/clients";
+import { CLIENT_OPTIONS } from "@/lib/mock/clients";
 import { getAppointment, nextOpenDays, slotsFor, type Slot } from "@/lib/mock/schedule";
 import { getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Nueva cita · Motor al Día" };
-
-const CLIENT_OPTIONS: ClientOption[] = CLIENTS.map((c) => ({
-  id: c.id,
-  name: c.name,
-  initials: c.initials,
-  phone: c.phone,
-  phoneLabel: formatPhone(c.phone),
-  vehicles: vehiclesOf(c.id).map((v) => ({ id: v.id, label: `${vehicleName(v)} · ${v.plates}` })),
-}));
 
 // Nueva cita (Agenda.dc.html, vista «Nueva cita»).
 // ?from={id} precarga cliente, vehículo y motivo; ?date= y ?time= preseleccionan fecha y horario.
