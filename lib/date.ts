@@ -100,6 +100,11 @@ export function formatShort(iso: string): string {
   return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
 }
 
+// «23 nov · 16:45»
+export function formatStamp(stamp: { date: string; time: string }): string {
+  return `${formatShort(stamp.date)} · ${stamp.time}`;
+}
+
 // «03 feb 2026» (día con dos dígitos, como el historial del prototipo)
 export function formatShortYear(iso: string): string {
   return `${iso.slice(8, 10)} ${MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;

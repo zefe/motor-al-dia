@@ -3,11 +3,11 @@
 // Barra superior del shell (Main.dc.html): marca en celular, título de la sección y usuario.
 import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/brand/Logo";
-import { TITLES, sectionFromPath } from "@/lib/nav";
+import { titleFor } from "@/lib/nav";
 import { USERS, orgNameFor, type Role } from "@/lib/roles";
 
 export function TopBar({ role }: { role: Role }) {
-  const section = sectionFromPath(usePathname());
+  const title = titleFor(usePathname());
   const user = USERS[role];
 
   return (
@@ -17,7 +17,7 @@ export function TopBar({ role }: { role: Role }) {
           <LogoMark className="h-9 w-auto" label="Motor al Día" />
         </div>
         <div>
-          <div className="font-display text-base font-semibold">{section ? TITLES[section] : ""}</div>
+          <div className="font-display text-base font-semibold">{title}</div>
           <div className="faint">{orgNameFor(role)}</div>
         </div>
       </div>
