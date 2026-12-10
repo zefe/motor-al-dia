@@ -1,20 +1,16 @@
-// Datos ficticios del panel de inicio (Panel.dc.html). Sin persistencia.
-
-export type ServiceStatus =
-  | "Recibido"
-  | "En diagnóstico"
-  | "Esperando autorización"
-  | "Autorizado"
-  | "En reparación"
-  | "Listo para entrega"
-  | "Entregado"
-  | "No autorizado"
-  | "Cancelado";
+// Datos del panel de inicio (Panel.dc.html), calculados desde la agenda y los servicios.
+import { formatMoney } from "@/lib/format";
+import { getClient, getVehicle, shortName, vehicleName } from "@/lib/mock/clients";
+import { allServices, isClosed, type ServiceStatus } from "@/lib/mock/services";
+import { totals } from "@/lib/service-totals";
 
 export type RecentService = { id: string; car: string; client: string; plate: string; status: ServiceStatus };
 
 // Fila de «Próximas citas»; sale de lib/mock/schedule.ts.
 export type UpcomingRow = { id: string; time: string; client: string; car: string; reason: string; day: string };
+
+// Pendientes del día («Para hoy»). tag usa las clases .tag del sistema visual.
+export type TodayItem = { id: string; title: string; detail: string; tag: string; tagClass: "t-green" | "t-amber" };
 
 export type KpiTone = "amber" | "blue" | "green" | "coral";
 
@@ -28,41 +24,99 @@ export type Kpi = {
   tone: KpiTone;
 };
 
+export type KpiValues = {
+  todayCount: number; // citas no canceladas de hoy
+  toReceive: number; // de esas, las que siguen por recibir
+  inProgress: number; // servicios abiertos que no están listos para entrega
+  ready: number; // servicios listos para entrega
+  balance: number; // suma de los saldos pendientes
+  withBalance: number; // servicios con saldo mayor que 0
+};
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-// «Citas de hoy» sale de la agenda: citas no canceladas del día y cuántas siguen por recibir.
-export function buildKpis(todayCount: number, toReceive: number): Kpi[] {
+export function buildKpis(v: KpiValues): Kpi[] {
   return [
     {
       label: "Citas de hoy",
-      value: pad2(todayCount),
-      hint: `${toReceive} ${toReceive === 1 ? "vehículo" : "vehículos"} por recibir`,
+      value: pad2(v.todayCount),
+      hint: `${v.toReceive} ${v.toReceive === 1 ? "vehículo" : "vehículos"} por recibir`,
       href: "/schedule",
       ownerOnly: true,
       tone: "amber",
     },
-    ...KPIS,
+    {
+      label: "En proceso",
+      value: pad2(v.inProgress),
+      hint: "Servicios activos",
+      href: "/services",
+      ownerOnly: false,
+      tone: "blue",
+    },
+    {
+      label: "Listos para entrega",
+      value: pad2(v.ready),
+      hint: "Clientes por avisar",
+      href: "/services",
+      ownerOnly: false,
+      tone: "green",
+    },
+    {
+      label: "Saldo pendiente",
+      value: formatMoney(v.balance),
+      hint: `En ${v.withBalance} ${v.withBalance === 1 ? "servicio" : "servicios"}`,
+      href: "/services",
+      ownerOnly: true,
+      tone: "coral",
+    },
   ];
 }
 
-const KPIS: Kpi[] = [
-  { label: "En proceso", value: "04", hint: "Servicios activos", href: "/services", ownerOnly: false, tone: "blue" },
-  { label: "Listos para entrega", value: "02", hint: "Clientes por avisar", href: "/services", ownerOnly: false, tone: "green" },
-  { label: "Saldo pendiente", value: "$4,850", hint: "En 3 servicios", href: "/services", ownerOnly: true, tone: "coral" },
-];
+// Conteos, «Servicios recientes» y «Para hoy» a partir de los servicios.
+export function serviceSummary(today: string): {
+  kpis: Pick<KpiValues, "inProgress" | "ready" | "balance" | "withBalance">;
+  recent: RecentService[];
+  todayItems: TodayItem[];
+} {
+  const services = allServices(today).map((s) => {
+    const vehicle = getVehicle(s.vehicleId);
+    const client = vehicle && getClient(vehicle.clientId);
+    return {
+      ...s,
+      car: vehicle ? vehicleName(vehicle) : "",
+      plate: vehicle?.plates ?? "",
+      client: client ? shortName(client) : "",
+      balance: totals(s).balance ?? 0,
+    };
+  });
+  const open = services.filter((s) => !isClosed(s.status));
+  const ready = open.filter((s) => s.status === "Listo para entrega");
+  const waiting = open.filter((s) => s.status === "Esperando autorización");
+  const owing = services.filter((s) => s.balance > 0);
 
-export const RECENT_SERVICES: RecentService[] = [
-  { id: "1", car: "Nissan Versa 2018", client: "Juan Pérez", plate: "JKL-482-B", status: "Esperando autorización" },
-  { id: "2", car: "Kia Rio 2020", client: "Laura Díaz", plate: "JRS-610-F", status: "En diagnóstico" },
-  { id: "3", car: "Chevrolet Aveo 2016", client: "María López", plate: "HXR-903-A", status: "En reparación" },
-  { id: "4", car: "VW Jetta 2015", client: "Roberto Sánchez", plate: "JMN-337-D", status: "Listo para entrega" },
-];
-
-// Pendientes del día («Para hoy»). tag usa las clases .tag del sistema visual.
-export type TodayItem = { title: string; detail: string; tag: string; tagClass: "t-green" | "t-amber" };
-
-export const TODAY_ITEMS: TodayItem[] = [
-  { title: "VW Jetta 2015 listo", detail: "Roberto Sánchez · avisar por WhatsApp", tag: "Listo", tagClass: "t-green" },
-  { title: "Nissan Versa 2018", detail: "Nueva versión del presupuesto sin respuesta", tag: "Esperando", tagClass: "t-amber" },
-];
-
+  return {
+    kpis: {
+      inProgress: open.length - ready.length,
+      ready: ready.length,
+      balance: owing.reduce((sum, s) => sum + s.balance, 0),
+      withBalance: owing.length,
+    },
+    recent: open.slice(0, 4).map(({ id, car, client, plate, status }) => ({ id, car, client, plate, status })),
+    todayItems: [
+      ...ready.map((s) => ({
+        id: s.id,
+        title: `${s.car} listo`,
+        detail: `${s.client} · avisar por WhatsApp`,
+        tag: "Listo",
+        tagClass: "t-green" as const,
+      })),
+      ...waiting.map((s) => ({
+        id: s.id,
+        title: s.car,
+        detail: s.quotes.length > 1 ? "Nueva versión del presupuesto sin respuesta" : "Presupuesto sin respuesta",
+        tag: "Esperando",
+        tagClass: "t-amber" as const,
+      })),
+    ],
+  };
+}

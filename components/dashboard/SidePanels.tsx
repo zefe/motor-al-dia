@@ -37,7 +37,7 @@ export function TodayList({ items }: { items: TodayItem[] }) {
       <h3>Para hoy</h3>
       <div className="stack gap-[10px]">
         {items.map((item) => (
-          <div key={item.title} className="inset between">
+          <div key={item.id} className="inset between">
             <div>
               <div className="font-semibold">{item.title}</div>
               <div className="faint">{item.detail}</div>

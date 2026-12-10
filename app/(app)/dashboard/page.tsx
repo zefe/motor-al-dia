@@ -8,7 +8,7 @@ import { RoleGate } from "@/components/shell/RoleGate";
 import { Icon } from "@/components/ui/Icon";
 import { addDays, formatLong, formatShort } from "@/lib/date";
 import { getClient, getVehicle, vehicleName } from "@/lib/mock/clients";
-import { buildKpis, RECENT_SERVICES, TODAY_ITEMS, type UpcomingRow } from "@/lib/mock/dashboard";
+import { buildKpis, serviceSummary, type UpcomingRow } from "@/lib/mock/dashboard";
 import { appointmentsOn, upcomingAppointments } from "@/lib/mock/schedule";
 import { USERS } from "@/lib/roles";
 import { getRole, getToday } from "@/lib/session";
@@ -34,7 +34,9 @@ async function Dashboard() {
   const today = await getToday();
   const todays = appointmentsOn(today, today).filter((a) => a.status !== "Cancelada");
   const toReceive = todays.filter((a) => a.status === "Programada").length;
-  const kpis = buildKpis(todays.length, toReceive).filter((kpi) => canOperate || !kpi.ownerOnly);
+  // «En proceso», «Listos», saldo, recientes y «Para hoy» salen de los servicios (lib/mock/services.ts).
+  const summary = serviceSummary(today);
+  const kpis = buildKpis({ todayCount: todays.length, toReceive, ...summary.kpis }).filter((kpi) => canOperate || !kpi.ownerOnly);
   const tomorrow = addDays(today, 1);
   const upcoming: UpcomingRow[] = upcomingAppointments(2).map((a) => {
     const vehicle = getVehicle(a.vehicleId);
@@ -85,10 +87,10 @@ async function Dashboard() {
       <KpiGrid kpis={kpis} />
 
       <div className="two">
-        <RecentServices services={RECENT_SERVICES} />
+        <RecentServices services={summary.recent} />
         <div className="stack gap-5">
           {canOperate && <UpcomingAppointments appointments={upcoming} />}
-          <TodayList items={TODAY_ITEMS} />
+          <TodayList items={summary.todayItems} />
         </div>
       </div>
     </div>

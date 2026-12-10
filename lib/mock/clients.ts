@@ -69,6 +69,11 @@ export function vehiclesOf(clientId: string): Vehicle[] {
   return VEHICLES.filter((v) => v.clientId === clientId);
 }
 
+// «Juan Pérez Ramírez» → «Juan Pérez», como en las listas del prototipo.
+export function shortName(client: Pick<Client, "name">): string {
+  return client.name.split(" ").slice(0, 2).join(" ");
+}
+
 // «Nissan Versa 2018»
 export function vehicleName(v: Vehicle): string {
   return `${v.make} ${v.model} ${v.year}`;
