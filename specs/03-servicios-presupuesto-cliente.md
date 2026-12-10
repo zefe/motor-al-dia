@@ -131,7 +131,7 @@ export type Service = {
 // lib/service-totals.ts — funciones puras, usadas en servidor y cliente
 // quoteTotals(version) → { labor, parts, total }
 // currentQuote(service) → la versión más nueva, o null
-// payableQuote(service) → la versión más nueva que no fue «No autorizado», o null
+// payableQuote(service) → la versión más nueva con conceptos que no fue «No autorizado», o null
 // totals(service) → { total: number | null, paid: number, balance: number | null }
 ```
 

@@ -2,9 +2,10 @@
 // Detalle del servicio (ServicioDetalle.dc.html): encabezado, pasos y pestañas en la URL (?tab=).
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useReducer, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { DiagnosisTab } from "@/components/services/DiagnosisTab";
 import { HistoryTab } from "@/components/services/HistoryTab";
+import { PaymentsTab } from "@/components/services/PaymentsTab";
 import { QuoteTab } from "@/components/services/QuoteTab";
 import { initDetail, serviceReducer, type Author } from "@/components/services/serviceReducer";
 import { StatusModal } from "@/components/services/StatusModal";
@@ -23,6 +24,7 @@ const TABS: { id: TabId; label: string; office?: true }[] = [
   { id: "summary", label: "Resumen" },
   { id: "diagnosis", label: "Diagnóstico y fotos" },
   { id: "quote", label: "Presupuesto" },
+  { id: "payments", label: "Pagos", office: true },
   { id: "history", label: "Historial" },
 ];
 
@@ -58,6 +60,16 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
     if (id !== tab) window.history.pushState(null, "", `?tab=${id}`);
   }
   const hasTab = (id: TabId) => tabs.some((t) => t.id === id);
+
+  // En celular la barra de pestañas se desliza: centra la activa. Se mueve solo la barra, no la página.
+  const tabBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = tabBar.current;
+    const active = bar?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (!bar || !active) return;
+    const offset = active.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+    bar.scrollLeft += offset - (bar.clientWidth - active.offsetWidth) / 2;
+  }, [tab]);
 
   // Firma de cada cambio: el usuario del rol activo y la hora del taller.
   const author = (): Author => ({ by: USERS[role].name, at: { date: todayISO(), time: nowTime() } });
@@ -107,7 +119,7 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
 
       <Steps status={service.status} />
 
-      <div className="tabs" role="tablist" aria-label="Secciones del servicio">
+      <div ref={tabBar} className="tabs" role="tablist" aria-label="Secciones del servicio">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -139,7 +151,10 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
         {tab === "diagnosis" && (
           <DiagnosisTab service={service} uploads={uploads} dispatch={dispatch} author={author} />
         )}
-        {tab === "quote" && <QuoteTab service={service} canOffice={canOffice} />}
+        {tab === "quote" && (
+          <QuoteTab service={service} canOffice={canOffice} user={USERS[role]} dispatch={dispatch} author={author} />
+        )}
+        {tab === "payments" && <PaymentsTab service={service} dispatch={dispatch} author={author} />}
         {tab === "history" && <HistoryTab events={visible(service.history)} simulated={visible(simulated)} />}
       </div>
 

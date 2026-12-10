@@ -1,6 +1,18 @@
 // Estado local del detalle, compartido entre pestañas. Cada acción cambia el servicio, agrega su evento
 // al historial y deja un aviso. Todo es simulado: se pierde al recargar.
-import type { HistoryEvent, Photo, Service, ServiceStatus, Stamp } from "@/lib/mock/services";
+import { formatMoney, formatMoneyCents } from "@/lib/format";
+import type {
+  HistoryEvent,
+  Payment,
+  Photo,
+  QuoteAnswer,
+  QuoteLine,
+  QuoteVersion,
+  Service,
+  ServiceStatus,
+  Stamp,
+} from "@/lib/mock/services";
+import { totals } from "@/lib/service-totals";
 
 // Foto simulada en progreso. Vive aquí, y no en la pestaña, para que siga al volver a ella.
 export type Upload = Photo & { pct: number };
@@ -16,6 +28,10 @@ export type DetailState = {
 // Quién y cuándo. Lo pone quien despacha: el reductor no lee el reloj.
 export type Author = { by: string; at: Stamp };
 
+export type NewLine = Pick<QuoteLine, "kind" | "description" | "qty" | "unitPrice">;
+
+export type NewPayment = Pick<Payment, "amount" | "date" | "method" | "note">;
+
 export type DetailAction =
   | ({ type: "status"; status: ServiceStatus } & Author)
   | ({ type: "saveDiagnosis"; text: string } & Author)
@@ -23,9 +39,21 @@ export type DetailAction =
   | ({ type: "tickUploads" } & Author)
   | ({ type: "deletePhoto"; id: string } & Author)
   | ({ type: "addNote"; text: string } & Author)
+  | ({ type: "createQuote" } & Author)
+  | ({ type: "addLine"; line: NewLine } & Author)
+  | ({ type: "newVersion" } & Author)
+  // answeredAt: cuándo respondió el cliente; `at` es cuándo se registra.
+  | ({ type: "answerQuote"; answer: Pick<QuoteAnswer, "accepted" | "channel" | "note">; answeredAt: Stamp } & Author)
+  | ({ type: "addPayment"; payment: NewPayment } & Author)
   | { type: "dismissToast" };
 
 const UPLOAD_STEP = 20; // % por tic
+
+const PAID_WITH: Record<Payment["method"], string> = {
+  Efectivo: "en efectivo",
+  Transferencia: "por transferencia",
+  "Tarjeta (terminal del taller)": "con tarjeta",
+};
 
 export function initDetail(service: Service): DetailState {
   return { service, uploads: [], simulated: [], toast: null, seq: 0 };
@@ -78,6 +106,63 @@ export function serviceReducer(state: DetailState, action: DetailAction): Detail
         toast: "Simulación: nota agregada.",
       });
     }
+    case "createQuote": {
+      if (state.service.quotes.length > 0) return state;
+      return record(patch(state, { quotes: [{ version: 1, lines: [], sentAt: null, answer: null }] }), action, {
+        title: "Presupuesto v1 creado",
+        tone: "or",
+        toast: "Simulación: presupuesto creado. No se guardó.",
+      });
+    }
+    case "addLine": {
+      const current = openQuote(state);
+      if (!current) return state;
+      const line: QuoteLine = { id: `sim-line-${state.seq + 1}`, ...action.line, addedIn: current.version };
+      return record(withCurrent(state, { ...current, lines: [...current.lines, line] }), action, {
+        title: `Concepto agregado al presupuesto v${current.version} · ${line.description}`,
+        tone: "or",
+        toast: "Simulación: concepto agregado. No se guardó.",
+      });
+    }
+    case "newVersion": {
+      const current = state.service.quotes.at(-1);
+      // Solo con respuesta: mientras la vigente esté pendiente se le agregan conceptos.
+      if (!current?.answer) return state;
+      const next: QuoteVersion = { version: current.version + 1, lines: current.lines, sentAt: null, answer: null };
+      return record(patch(state, { quotes: [...state.service.quotes, next] }), action, {
+        title: `Presupuesto v${next.version} creado`,
+        tone: "or",
+        toast: `Simulación: versión ${next.version} creada. No se guardó.`,
+      });
+    }
+    case "answerQuote": {
+      const current = openQuote(state);
+      if (!current) return state;
+      const { accepted, channel } = action.answer;
+      const answer: QuoteAnswer = { ...action.answer, at: action.answeredAt, by: action.by };
+      const answered = withCurrent(state, { ...current, answer });
+      // La respuesta cambia el estado del servicio, pero deja un solo evento.
+      return record(withStatus(answered, accepted ? "Autorizado" : "No autorizado", action.at), action, {
+        title: `Presupuesto v${current.version} ${accepted ? "autorizado" : "no autorizado"} por ${channel}`,
+        tone: accepted ? "gr" : "rd",
+        toast: "Simulación: respuesta registrada.",
+      });
+    }
+    case "addPayment": {
+      const { amount, method } = action.payment;
+      const { balance } = totals(state.service);
+      if (balance === null || amount <= 0 || amount > balance) return state;
+      const { payments } = state.service;
+      const kind = amount === balance ? "Liquidación" : payments.length === 0 ? "Anticipo" : "Pago parcial";
+      const payment: Payment = { id: `sim-payment-${state.seq + 1}`, kind, by: action.by, ...action.payment };
+      const money = Number.isInteger(amount) ? formatMoney(amount) : formatMoneyCents(amount);
+      return record(patch(state, { payments: [...payments, payment] }), action, {
+        title: `${kind} ${kind === "Liquidación" ? "registrada" : "registrado"} · ${money} ${PAID_WITH[method]}`,
+        tone: "gr",
+        payment: true,
+        toast: "Simulación: pago registrado. No se procesó ningún cobro.",
+      });
+    }
     case "dismissToast":
       return { ...state, toast: null };
   }
@@ -87,6 +172,16 @@ function patch(state: DetailState, changes: Partial<Service>): DetailState {
   return { ...state, service: { ...state.service, ...changes } };
 }
 
+// La versión vigente, si aún no tiene respuesta: es la única que se puede modificar.
+function openQuote(state: DetailState): QuoteVersion | null {
+  const current = state.service.quotes.at(-1);
+  return current && !current.answer ? current : null;
+}
+
+function withCurrent(state: DetailState, quote: QuoteVersion): DetailState {
+  return patch(state, { quotes: [...state.service.quotes.slice(0, -1), quote] });
+}
+
 function withStatus(state: DetailState, status: ServiceStatus, at: Stamp): DetailState {
   return patch(state, { status, deliveredOn: status === "Entregado" ? at.date : null });
 }
@@ -94,13 +189,13 @@ function withStatus(state: DetailState, status: ServiceStatus, at: Stamp): Detai
 function record(
   state: DetailState,
   { by, at }: Author,
-  { title, tone, toast }: Pick<HistoryEvent, "title" | "tone"> & { toast: string },
+  { toast, ...event }: Pick<HistoryEvent, "title" | "tone" | "payment"> & { toast: string },
 ): DetailState {
   const seq = state.seq + 1;
   return {
     ...state,
     seq,
-    simulated: [{ id: `sim-${seq}`, title, tone, at, by }, ...state.simulated],
+    simulated: [{ id: `sim-${seq}`, ...event, at, by }, ...state.simulated],
     toast: { id: seq, text: toast },
   };
 }

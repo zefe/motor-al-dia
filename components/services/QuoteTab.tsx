@@ -1,22 +1,30 @@
 "use client";
 // Pestaña «Presupuesto» (Presupuesto.dc.html): versiones, conceptos, totales y respuestas del cliente.
-import { useState } from "react";
+// Solo se modifica la versión vigente, y solo mientras no tenga respuesta.
+import { useState, type Dispatch, type FormEvent } from "react";
+import { AnswerModal } from "@/components/services/AnswerModal";
+import type { Author, DetailAction, NewLine } from "@/components/services/serviceReducer";
 import { Alert } from "@/components/ui/Alert";
 import { Icon } from "@/components/ui/Icon";
 import { formatShort, formatStamp } from "@/lib/date";
-import { formatMoneyCents } from "@/lib/format";
+import { formatMoneyCents, parseAmount } from "@/lib/format";
 import type { QuoteLine, QuoteVersion, Service } from "@/lib/mock/services";
 import { currentQuote, quoteTotals } from "@/lib/service-totals";
 
 type QuoteTabProps = {
   service: Service;
   canOffice: boolean; // false: el mecánico consulta, pero no modifica
+  user: { name: string; initials: string };
+  dispatch: Dispatch<DetailAction>;
+  author: () => Author;
 };
 
-export function QuoteTab({ service, canOffice }: QuoteTabProps) {
+export function QuoteTab({ service, canOffice, user, dispatch, author }: QuoteTabProps) {
   const current = currentQuote(service);
   const [picked, setPicked] = useState<number | null>(null); // null: la vigente
   const [compare, setCompare] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [answering, setAnswering] = useState(false);
 
   if (!current) {
     return (
@@ -27,13 +35,28 @@ export function QuoteTab({ service, canOffice }: QuoteTabProps) {
           </div>
           <h3 className="text-tx">Este servicio todavía no tiene presupuesto</h3>
           <p>Agrega la mano de obra y las refacciones después del diagnóstico.</p>
-          {!canOffice && <p className="faint">Recepción o el dueño crearán el presupuesto.</p>}
+          {canOffice ? (
+            <button
+              type="button"
+              className="btn btn-p"
+              onClick={() => {
+                dispatch({ type: "createQuote", ...author() });
+                setAdding(true);
+              }}
+            >
+              Crear presupuesto
+            </button>
+          ) : (
+            <p className="faint">Recepción o el dueño crearán el presupuesto.</p>
+          )}
         </div>
       </div>
     );
   }
 
   const quote = service.quotes.find((q) => q.version === picked) ?? current;
+  const canEdit = canOffice && quote === current;
+  const editable = canEdit && !quote.answer;
   const multi = service.quotes.length > 1;
   const { labor, parts, total } = quoteTotals(quote);
   const { tag, tone, note, alert } = describe(quote, { current, multi, canOffice });
@@ -93,6 +116,16 @@ export function QuoteTab({ service, canOffice }: QuoteTabProps) {
         {section("Mano de obra", "labor", labor)}
         {section("Refacciones", "part", parts)}
 
+        {editable && adding && (
+          <AddLineForm
+            onCancel={() => setAdding(false)}
+            onAdd={(line) => {
+              dispatch({ type: "addLine", line, ...author() });
+              setAdding(false);
+            }}
+          />
+        )}
+
         <div className="hr" />
         <div className="tot">
           <div className="between">
@@ -109,9 +142,53 @@ export function QuoteTab({ service, canOffice }: QuoteTabProps) {
           </div>
           <span className="faint text-right">Precios de ejemplo en MXN, IVA incluido</span>
         </div>
+
+        {canEdit && (
+          <div className="actions">
+            {editable ? (
+              <>
+                <button type="button" className="btn btn-s" onClick={() => setAdding(true)} disabled={adding}>
+                  + Agregar concepto
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-s"
+                  onClick={() => setAnswering(true)}
+                  disabled={quote.lines.length === 0}
+                >
+                  Registrar respuesta del cliente
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-s"
+                onClick={() => {
+                  dispatch({ type: "newVersion", ...author() });
+                  setPicked(null);
+                }}
+              >
+                Crear nueva versión
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <Answers quotes={service.quotes} />
+
+      <AnswerModal
+        open={answering}
+        onClose={() => setAnswering(false)}
+        quote={current}
+        user={user}
+        author={author}
+        onSave={(answer, answeredAt) => {
+          dispatch({ type: "answerQuote", answer, answeredAt, ...author() });
+          setAnswering(false);
+          setAdding(false);
+        }}
+      />
     </div>
   );
 }
@@ -157,6 +234,100 @@ function describe(
     note: `El cliente no autorizó ${when}${answer.note ? `: «${answer.note}»` : ""}.`,
     alert: "a-err",
   };
+}
+
+type LineErrors = { description?: string; qty?: string; price?: string };
+
+function AddLineForm({ onAdd, onCancel }: { onAdd: (line: NewLine) => void; onCancel: () => void }) {
+  const [kind, setKind] = useState<NewLine["kind"]>("labor");
+  const [values, setValues] = useState({ description: "", qty: "1", price: "" });
+  const [errors, setErrors] = useState<LineErrors>({});
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const description = values.description.trim();
+    const qty = parseAmount(values.qty);
+    const unitPrice = parseAmount(values.price);
+    const next: LineErrors = {};
+    if (!description) next.description = "Escribe la descripción.";
+    if (!qty) next.qty = "La cantidad debe ser mayor que 0.";
+    if (!unitPrice) next.price = "Escribe un precio válido.";
+    setErrors(next);
+    if (description && qty && unitPrice) onAdd({ kind, description, qty, unitPrice });
+  }
+
+  const input = (field: keyof LineErrors) => ({
+    id: `line-${field}`,
+    className: errors[field] ? "inp bad" : "inp",
+    value: values[field],
+    "aria-invalid": Boolean(errors[field]),
+    "aria-describedby": errors[field] ? `line-${field}-err` : undefined,
+    onChange: (e: { target: { value: string } }) => {
+      setValues((prev) => ({ ...prev, [field]: e.target.value }));
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    },
+  });
+  const err = (field: keyof LineErrors) =>
+    errors[field] && (
+      <span id={`line-${field}-err`} className="err">
+        {errors[field]}
+      </span>
+    );
+
+  return (
+    <form className="inset form" noValidate onSubmit={onSubmit}>
+      <h3>Agregar concepto</h3>
+      <div className="seg self-start" role="group" aria-label="Tipo de concepto">
+        <button
+          type="button"
+          className={kind === "labor" ? "on" : ""}
+          aria-pressed={kind === "labor"}
+          onClick={() => setKind("labor")}
+        >
+          Mano de obra
+        </button>
+        <button
+          type="button"
+          className={kind === "part" ? "on" : ""}
+          aria-pressed={kind === "part"}
+          onClick={() => setKind("part")}
+        >
+          Refacción
+        </button>
+      </div>
+      <div className="fgrid">
+        <div className="field full">
+          <label className="lbl" htmlFor="line-description">
+            Descripción
+          </label>
+          <input {...input("description")} autoFocus />
+          {err("description")}
+        </div>
+        <div className="field">
+          <label className="lbl" htmlFor="line-qty">
+            Cantidad
+          </label>
+          <input {...input("qty")} inputMode="decimal" />
+          {err("qty")}
+        </div>
+        <div className="field">
+          <label className="lbl" htmlFor="line-price">
+            Precio unitario
+          </label>
+          <input {...input("price")} inputMode="decimal" />
+          {err("price")}
+        </div>
+      </div>
+      <div className="row justify-end">
+        <button type="button" className="btn btn-g" onClick={onCancel}>
+          Cancelar
+        </button>
+        <button type="submit" className="btn btn-p">
+          Agregar al presupuesto
+        </button>
+      </div>
+    </form>
+  );
 }
 
 type LinesSectionProps = {

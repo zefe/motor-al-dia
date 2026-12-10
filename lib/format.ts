@@ -29,3 +29,10 @@ const cents = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximum
 export function formatMoneyCents(amount: number): string {
   return `$${cents.format(amount)}`;
 }
+
+// "$1,250.50" → 1250.5. null si no es un número. Redondea a centavos.
+export function parseAmount(text: string): number | null {
+  const clean = text.replace(/[$,\s]/g, "");
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
+  return Math.round(Number(clean) * 100) / 100;
+}
