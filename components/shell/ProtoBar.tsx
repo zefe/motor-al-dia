@@ -2,9 +2,9 @@
 
 // Barra de prototipo con el selector «Ver como» (Main.dc.html). Visible en la app y en /login, no en /v/*.
 import { useOptimistic, useTransition, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { setRole } from "@/app/actions/role";
-import { DEFAULT_ROLE, ROLES, ROLE_OPTIONS, type Role } from "@/lib/roles";
+import { DEFAULT_ROLE, ROLES, ROLE_OPTIONS, homeFor, type Role } from "@/lib/roles";
 
 function Bar({ children }: { children: ReactNode }) {
   return (
@@ -39,6 +39,7 @@ export function ProtoBarPlaceholder() {
 
 export function ProtoBar({ role }: { role: Role }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [shown, setShown] = useOptimistic(role);
 
@@ -46,7 +47,8 @@ export function ProtoBar({ role }: { role: Role }) {
     startTransition(async () => {
       setShown(next);
       // En /login el rol cambia sin salir; dentro del shell lleva al inicio del rol.
-      await setRole(next, pathname !== "/login");
+      await setRole(next);
+      if (pathname !== "/login") startTransition(() => router.push(homeFor(next)));
     });
   }
 

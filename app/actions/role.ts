@@ -1,16 +1,15 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { ROLE_COOKIE, homeFor, isRole } from "@/lib/roles";
+import { ROLE_COOKIE, isRole } from "@/lib/roles";
 
-// Cambia el rol simulado. Con goHome lleva al inicio del rol elegido.
-export async function setRole(role: string, goHome: boolean): Promise<void> {
+// Cambia el rol simulado. No usa redirect(): en un server action vuelve a montar el layout de (app)
+// y se perdería el estado simulado. Quien la llama navega desde el navegador.
+export async function setRole(role: string): Promise<void> {
   if (!isRole(role)) return;
   (await cookies()).set(ROLE_COOKIE, role, {
     path: "/",
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 365,
   });
-  if (goHome) redirect(homeFor(role));
 }

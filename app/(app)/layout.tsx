@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/shell/BottomNav";
 import { RoleProtoBar } from "@/components/shell/RoleProtoBar";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { TopBar } from "@/components/shell/TopBar";
+import { SimulationProvider } from "@/components/simulation/SimulationProvider";
 import { getRole } from "@/lib/session";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -19,7 +20,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<header className="top min-h-[61px]" />}>
             <RoleTopBar />
           </Suspense>
-          <main className="content">{children}</main>
+          <main className="content">
+            <SimulationProvider>{children}</SimulationProvider>
+          </main>
           <Suspense fallback={null}>
             <RoleBottomNav />
           </Suspense>

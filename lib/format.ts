@@ -36,3 +36,17 @@ export function parseAmount(text: string): number | null {
   if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
   return Math.round(Number(clean) * 100) / 100;
 }
+
+export function isEmail(text: string): boolean {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text.trim());
+}
+
+// "José Luis Ramos" → "JL": primera letra de las dos primeras palabras.
+export function initialsOf(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+}
