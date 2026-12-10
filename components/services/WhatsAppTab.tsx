@@ -2,15 +2,17 @@
 // Pestaña «WhatsApp» (Comunicacion.dc.html): mensaje editable, vista previa y enlace privado del cliente.
 // La app prepara el texto y abre WhatsApp; el envío lo hace una persona. El mecánico no la ve.
 import { useState, type Dispatch } from "react";
+import { DeliveryModal } from "@/components/services/DeliveryModal";
 import { buildMessage } from "@/components/services/messages";
 import type { Author, DetailAction, DetailState, MessageKind } from "@/components/services/serviceReducer";
 import { Alert } from "@/components/ui/Alert";
 import { Icon } from "@/components/ui/Icon";
 import { Modal } from "@/components/ui/Modal";
 import { formatShortYear } from "@/lib/date";
-import { formatPhone } from "@/lib/format";
+import { formatMoneyCents, formatPhone } from "@/lib/format";
 import { shortName, type Client, type Vehicle } from "@/lib/mock/clients";
-import type { Service } from "@/lib/mock/services";
+import { isClosed, type Service } from "@/lib/mock/services";
+import { totals } from "@/lib/service-totals";
 
 const KINDS: { id: MessageKind; label: string }[] = [
   { id: "quote", label: "Diagnóstico y presupuesto" },
@@ -30,6 +32,8 @@ type WhatsAppTabProps = {
 
 export function WhatsAppTab({ service, vehicle, client, link, message, origin, dispatch, author }: WhatsAppTabProps) {
   const [opened, setOpened] = useState(false); // ya se abrió WhatsApp: falta saber si se envió
+  const [delivering, setDelivering] = useState(false);
+  const { balance } = totals(service);
   const kind = message.kind ?? (service.status === "Listo para entrega" ? "ready" : "quote");
   const url = `${origin}/v/${link.token}`;
   const text = message.edits[kind] ?? buildMessage(kind, { service, vehicle, client, link: link.expired ? null : url });
@@ -86,6 +90,11 @@ export function WhatsAppTab({ service, vehicle, client, link, message, origin, d
                 <Icon name="whatsapp" size={18} strokeWidth={2} />
                 Abrir WhatsApp con el mensaje
               </a>
+              {kind === "ready" && !isClosed(service.status) && (
+                <button type="button" className="btn btn-s" onClick={() => setDelivering(true)}>
+                  Registrar entrega
+                </button>
+              )}
             </div>
             {opened && (
               <div className="alert a-ok items-center" role="status">
@@ -107,6 +116,13 @@ export function WhatsAppTab({ service, vehicle, client, link, message, origin, d
                 </div>
               </div>
             )}
+            {/* Solo si se entregó en esta visita: los que ya venían cerrados no necesitan el aviso. */}
+            {kind === "ready" && service.status === "Entregado" && !link.expired && (
+              <Alert variant="ok" title="Entrega registrada (simulación)">
+                El servicio pasó a «Entregado».
+                {balance !== null && balance > 0 && ` Saldo pendiente: ${formatMoneyCents(balance)}.`}
+              </Alert>
+            )}
           </div>
 
           <LinkCard service={service} link={link} url={url} origin={origin} dispatch={dispatch} author={author} />
@@ -121,6 +137,18 @@ export function WhatsAppTab({ service, vehicle, client, link, message, origin, d
           </div>
         </div>
       </div>
+
+      <DeliveryModal
+        open={delivering}
+        onClose={() => setDelivering(false)}
+        balance={balance ?? 0}
+        clientName={client.name}
+        now={() => author().at}
+        onSave={(receivedBy, deliveredAt) => {
+          dispatch({ type: "deliver", receivedBy, deliveredAt, ...author() });
+          setDelivering(false);
+        }}
+      />
     </div>
   );
 }

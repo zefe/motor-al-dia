@@ -55,6 +55,8 @@ export type DetailAction =
   | { type: "pickMessage"; kind: MessageKind }
   | { type: "editMessage"; kind: MessageKind; text: string }
   | ({ type: "messageSent"; kind: MessageKind } & Author)
+  // deliveredAt: cuándo se entregó; `at` es cuándo se registra.
+  | ({ type: "deliver"; receivedBy: string; deliveredAt: Stamp } & Author)
   | ({ type: "renewLink" } & Author)
   | { type: "notify"; text: string }
   | { type: "dismissToast" };
@@ -198,6 +200,16 @@ export function serviceReducer(state: DetailState, action: DetailAction): Detail
         }`,
         tone: "or",
         toast: "Simulación: envío registrado en el historial.",
+      });
+    }
+    case "deliver": {
+      if (isClosed(state.service.status)) return state;
+      // Se queda en «Vehículo listo»: sin fijarlo, el mensaje volvería al inicial por el cambio de estado.
+      const delivered = { ...state, message: { ...state.message, kind: "ready" as const } };
+      return record(withStatus(delivered, "Entregado", action.deliveredAt), action, {
+        title: `Vehículo entregado · recibió ${action.receivedBy}`,
+        tone: "gr",
+        toast: "Simulación: entrega registrada. No se guardó.",
       });
     }
     case "renewLink": {
