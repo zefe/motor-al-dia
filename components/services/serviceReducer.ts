@@ -12,13 +12,20 @@ import type {
   ServiceStatus,
   Stamp,
 } from "@/lib/mock/services";
+import { isClosed } from "@/lib/mock/services";
 import { totals } from "@/lib/service-totals";
 
 // Foto simulada en progreso. Vive aquí, y no en la pestaña, para que siga al volver a ella.
 export type Upload = Photo & { pct: number };
 
+export type MessageKind = "quote" | "ready";
+
 export type DetailState = {
   service: Service;
+  // expired: el servicio ya venía cerrado en los datos. Un cierre simulado no vence el enlace.
+  link: { token: string; previous: string | null; expired: boolean };
+  // Mensaje de WhatsApp: kind null → el que toca por estado; edits guarda solo lo escrito a mano.
+  message: { kind: MessageKind | null; edits: Partial<Record<MessageKind, string>> };
   uploads: Upload[];
   simulated: HistoryEvent[]; // eventos de esta visita, del más nuevo al más antiguo
   toast: { id: number; text: string } | null;
@@ -45,6 +52,11 @@ export type DetailAction =
   // answeredAt: cuándo respondió el cliente; `at` es cuándo se registra.
   | ({ type: "answerQuote"; answer: Pick<QuoteAnswer, "accepted" | "channel" | "note">; answeredAt: Stamp } & Author)
   | ({ type: "addPayment"; payment: NewPayment } & Author)
+  | { type: "pickMessage"; kind: MessageKind }
+  | { type: "editMessage"; kind: MessageKind; text: string }
+  | ({ type: "messageSent"; kind: MessageKind } & Author)
+  | ({ type: "renewLink" } & Author)
+  | { type: "notify"; text: string }
   | { type: "dismissToast" };
 
 const UPLOAD_STEP = 20; // % por tic
@@ -56,7 +68,15 @@ const PAID_WITH: Record<Payment["method"], string> = {
 };
 
 export function initDetail(service: Service): DetailState {
-  return { service, uploads: [], simulated: [], toast: null, seq: 0 };
+  return {
+    service,
+    link: { token: service.token, previous: null, expired: isClosed(service.status) },
+    message: { kind: null, edits: {} },
+    uploads: [],
+    simulated: [],
+    toast: null,
+    seq: 0,
+  };
 }
 
 export function serviceReducer(state: DetailState, action: DetailAction): DetailState {
@@ -163,6 +183,43 @@ export function serviceReducer(state: DetailState, action: DetailAction): Detail
         toast: "Simulación: pago registrado. No se procesó ningún cobro.",
       });
     }
+    case "pickMessage":
+      return { ...state, message: { ...state.message, kind: action.kind } };
+    case "editMessage": {
+      const { kind, text } = action;
+      return { ...state, message: { kind, edits: { ...state.message.edits, [kind]: text } } };
+    }
+    case "messageSent": {
+      const current = openQuote(state);
+      const shared = action.kind === "quote" && current !== null && current.lines.length > 0;
+      return record(shared ? withCurrent(state, { ...current, sentAt: action.at }) : state, action, {
+        title: `Compartido por WhatsApp · ${
+          action.kind === "ready" ? "vehículo listo" : shared ? `presupuesto v${current.version}` : "diagnóstico"
+        }`,
+        tone: "or",
+        toast: "Simulación: envío registrado en el historial.",
+      });
+    }
+    case "renewLink": {
+      const { token, previous, expired } = state.link;
+      if (previous || expired) return state; // solo hay un token de repuesto
+      const next = state.service.spareToken;
+      // Lo escrito a mano se conserva; solo cambia el enlace.
+      const edits = { ...state.message.edits };
+      for (const kind of ["quote", "ready"] as const) edits[kind] = edits[kind]?.replaceAll(token, next);
+      const renewed = {
+        ...state,
+        link: { token: next, previous: token, expired },
+        message: { ...state.message, edits },
+      };
+      return record(renewed, action, {
+        title: "Enlace del cliente invalidado · se generó uno nuevo",
+        tone: "rd",
+        toast: "Simulación: se generó un enlace nuevo. El anterior quedó invalidado.",
+      });
+    }
+    case "notify":
+      return { ...state, seq: state.seq + 1, toast: { id: state.seq + 1, text: action.text } };
     case "dismissToast":
       return { ...state, toast: null };
   }

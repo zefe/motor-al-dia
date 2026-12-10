@@ -7,7 +7,7 @@ import { formatStamp } from "@/lib/date";
 import { getClient, getVehicle } from "@/lib/mock/clients";
 import { getAppointment } from "@/lib/mock/schedule";
 import { getService } from "@/lib/mock/services";
-import { getRole, getToday } from "@/lib/session";
+import { getOrigin, getRole, getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Detalle del servicio · Motor al Día" };
 
@@ -27,6 +27,7 @@ async function Service({ params }: Pick<PageProps<"/services/[id]">, "params">) 
   const { id } = await params;
   const role = await getRole();
   const today = await getToday();
+  const origin = await getOrigin();
   const service = getService(id, today);
   const vehicle = service && getVehicle(service.vehicleId);
   const client = vehicle && getClient(vehicle.clientId);
@@ -42,6 +43,7 @@ async function Service({ params }: Pick<PageProps<"/services/[id]">, "params">) 
       client={client}
       appointmentLabel={appointment ? formatStamp(appointment) : "Sin cita"}
       role={role}
+      origin={origin}
     />
   );
 }

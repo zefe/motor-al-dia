@@ -10,6 +10,7 @@ import { QuoteTab } from "@/components/services/QuoteTab";
 import { initDetail, serviceReducer, type Author } from "@/components/services/serviceReducer";
 import { StatusModal } from "@/components/services/StatusModal";
 import { SummaryTab } from "@/components/services/SummaryTab";
+import { WhatsAppTab } from "@/components/services/WhatsAppTab";
 import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { formatShortYear, nowTime, todayISO } from "@/lib/date";
@@ -25,6 +26,7 @@ const TABS: { id: TabId; label: string; office?: true }[] = [
   { id: "diagnosis", label: "Diagnóstico y fotos" },
   { id: "quote", label: "Presupuesto" },
   { id: "payments", label: "Pagos", office: true },
+  { id: "whatsapp", label: "WhatsApp", office: true },
   { id: "history", label: "Historial" },
 ];
 
@@ -44,10 +46,12 @@ type ServiceDetailProps = {
   client: Client;
   appointmentLabel: string; // «8 dic · 11:00» o «Sin cita»
   role: Role;
+  origin: string; // dominio donde corre la app, para el enlace del cliente
 };
 
-export function ServiceDetail({ service: base, vehicle, client, appointmentLabel, role }: ServiceDetailProps) {
-  const [{ service, uploads, simulated, toast }, dispatch] = useReducer(serviceReducer, base, initDetail);
+export function ServiceDetail({ service: base, vehicle, client, appointmentLabel, role, origin }: ServiceDetailProps) {
+  const [state, dispatch] = useReducer(serviceReducer, base, initDetail);
+  const { service, uploads, simulated, toast } = state;
   const [statusOpen, setStatusOpen] = useState(false);
   const canOffice = role !== "mechanic";
   const tabs = TABS.filter((t) => canOffice || !t.office);
@@ -152,9 +156,31 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
           <DiagnosisTab service={service} uploads={uploads} dispatch={dispatch} author={author} />
         )}
         {tab === "quote" && (
-          <QuoteTab service={service} canOffice={canOffice} user={USERS[role]} dispatch={dispatch} author={author} />
+          <QuoteTab
+            service={service}
+            canOffice={canOffice}
+            user={USERS[role]}
+            dispatch={dispatch}
+            author={author}
+            onShare={() => {
+              dispatch({ type: "pickMessage", kind: "quote" });
+              openTab("whatsapp");
+            }}
+          />
         )}
         {tab === "payments" && <PaymentsTab service={service} dispatch={dispatch} author={author} />}
+        {tab === "whatsapp" && (
+          <WhatsAppTab
+            service={service}
+            vehicle={vehicle}
+            client={client}
+            link={state.link}
+            message={state.message}
+            origin={origin}
+            dispatch={dispatch}
+            author={author}
+          />
+        )}
         {tab === "history" && <HistoryTab events={visible(service.history)} simulated={visible(simulated)} />}
       </div>
 

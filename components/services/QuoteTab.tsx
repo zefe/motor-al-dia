@@ -17,9 +17,10 @@ type QuoteTabProps = {
   user: { name: string; initials: string };
   dispatch: Dispatch<DetailAction>;
   author: () => Author;
+  onShare: () => void; // abre WhatsApp con el mensaje del presupuesto
 };
 
-export function QuoteTab({ service, canOffice, user, dispatch, author }: QuoteTabProps) {
+export function QuoteTab({ service, canOffice, user, dispatch, author, onShare }: QuoteTabProps) {
   const current = currentQuote(service);
   const [picked, setPicked] = useState<number | null>(null); // null: la vigente
   const [compare, setCompare] = useState(true);
@@ -171,6 +172,10 @@ export function QuoteTab({ service, canOffice, user, dispatch, author }: QuoteTa
                 Crear nueva versión
               </button>
             )}
+            <button type="button" className="btn btn-wa" onClick={onShare} disabled={quote.lines.length === 0}>
+              <Icon name="whatsapp" size={18} strokeWidth={2} />
+              Compartir con el cliente
+            </button>
           </div>
         )}
       </div>
