@@ -7,7 +7,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Icon } from "@/components/ui/Icon";
 import { formatShortYear } from "@/lib/date";
 import { formatPhone } from "@/lib/format";
-import { CLIENTS, lastServiceOn, vehiclesOf } from "@/lib/mock/clients";
+import { CLIENTS, vehiclesOf } from "@/lib/mock/clients";
+import { lastServiceOn } from "@/lib/mock/services";
+import { getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Clientes · Motor al Día" };
 
@@ -22,22 +24,22 @@ export default function ClientsPage({ searchParams }: PageProps<"/clients">) {
   );
 }
 
-const ROWS: ClientRow[] = CLIENTS.map((c) => {
-  const cars = vehiclesOf(c.id).length;
-  const last = lastServiceOn(c.id);
-  return {
-    id: c.id,
-    name: c.name,
-    initials: c.initials,
-    phone: c.phone,
-    phoneLabel: formatPhone(c.phone),
-    carsLabel: `${cars} ${cars === 1 ? "vehículo" : "vehículos"}`,
-    lastLabel: last ? formatShortYear(last) : "Sin servicios todavía",
-  };
-});
-
 async function Clients({ searchParams }: { searchParams: PageProps<"/clients">["searchParams"] }) {
   const { saved } = await searchParams;
+  const today = await getToday();
+  const rows: ClientRow[] = CLIENTS.map((c) => {
+    const cars = vehiclesOf(c.id).length;
+    const last = lastServiceOn(c.id, today);
+    return {
+      id: c.id,
+      name: c.name,
+      initials: c.initials,
+      phone: c.phone,
+      phoneLabel: formatPhone(c.phone),
+      carsLabel: `${cars} ${cars === 1 ? "vehículo" : "vehículos"}`,
+      lastLabel: last ? formatShortYear(last) : "Sin servicios todavía",
+    };
+  });
 
   return (
     <div className="screen">
@@ -58,7 +60,7 @@ async function Clients({ searchParams }: { searchParams: PageProps<"/clients">["
           En esta versión no se guarda información real.
         </Alert>
       )}
-      <ClientList rows={ROWS} />
+      <ClientList rows={rows} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 // «Servicios recientes» del panel (Panel.dc.html).
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import type { RecentService, ServiceStatus } from "@/lib/mock/dashboard";
+import type { RecentService } from "@/lib/mock/dashboard";
+import type { ServiceStatus } from "@/lib/mock/services";
 
 // Color de la etiqueta por estado (TAG del prototipo; el resto sigue la misma paleta).
 const STATUS_TONE: Record<ServiceStatus, string> = {

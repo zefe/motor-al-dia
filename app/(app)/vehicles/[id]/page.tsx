@@ -8,8 +8,10 @@ import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { formatShortYear } from "@/lib/date";
 import { formatKm, formatMoney, formatPhone } from "@/lib/format";
-import { currentService, getClient, getVehicle, historyOf, vehicleModel, vehicleName } from "@/lib/mock/clients";
-import { getRole } from "@/lib/session";
+import { getClient, getVehicle, vehicleModel, vehicleName } from "@/lib/mock/clients";
+import { currentService, historyOf } from "@/lib/mock/services";
+import { currentQuote, quoteTotals, totals } from "@/lib/service-totals";
+import { getRole, getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Vehículo · Motor al Día" };
 
@@ -40,8 +42,10 @@ async function VehicleDetail({
   // El mecánico ve el vehículo, pero sin editar, sin montos y sin abrir al cliente.
   const canEdit = (await getRole()) !== "mechanic";
   const name = vehicleName(vehicle);
-  const current = currentService(vehicle.id);
-  const history = historyOf(vehicle.id);
+  const today = await getToday();
+  const current = currentService(vehicle.id, today);
+  const quote = current ? currentQuote(current) : null;
+  const history = historyOf(vehicle.id, today).map((s) => ({ ...s, ...totals(s) }));
   const meta = [vehicle.km !== null ? formatKm(vehicle.km) : null, vehicle.color].filter(Boolean).join(" · ");
 
   return (
@@ -96,12 +100,12 @@ async function VehicleDetail({
                 </div>
                 <div>
                   <span>Recibido</span>
-                  <b>{formatShortYear(current.receivedOn)}</b>
+                  <b>{formatShortYear(current.received.date)}</b>
                 </div>
-                {canEdit && current.quote && (
+                {canEdit && quote && (
                   <div>
-                    <span>Presupuesto v{current.quote.version}</span>
-                    <b className="num">{formatMoney(current.quote.amount)}</b>
+                    <span>Presupuesto v{quote.version}</span>
+                    <b className="num">{formatMoney(quoteTotals(quote).total)}</b>
                   </div>
                 )}
               </div>
@@ -138,7 +142,7 @@ async function VehicleDetail({
                 </div>
                 {history.map((s) => (
                   <Link key={s.id} href={`/services/${s.id}`} className="lrow">
-                    <div className="c-s faint">{formatShortYear(s.receivedOn)}</div>
+                    <div className="c-s faint">{formatShortYear(s.received.date)}</div>
                     <div className="c-main">
                       <span className="t1">{s.reason}</span>
                       {s.km !== null && <span className="t2">{formatKm(s.km)}</span>}

@@ -32,7 +32,12 @@ export type IconName =
   | "whatsapp"
   | "user-plus"
   | "history"
-  | "calendar-x";
+  | "calendar-x"
+  | "camera"
+  | "image"
+  | "trash"
+  | "file"
+  | "phone";
 
 export type NavItem = {
   section: Section;
@@ -97,6 +102,13 @@ export const TITLES: Record<Section, string> = {
   hours: "Horarios y capacidad",
   admin: "Administración de la plataforma",
 };
+
+// Título de la barra superior. El detalle del servicio tiene el suyo.
+export function titleFor(pathname: string): string {
+  if (/^\/services\/(?!new$)[^/]+$/.test(pathname)) return "Detalle del servicio";
+  const section = sectionFromPath(pathname);
+  return section ? TITLES[section] : "";
+}
 
 // Sección a partir del primer segmento de la ruta (ej. /services/1 → services).
 export function sectionFromPath(pathname: string): Section | null {

@@ -56,10 +56,7 @@ const PAST_DAYS: Template[][] = [
     { id: "a10", time: "11:00", clientId: "1", vehicleId: "v2", reason: "Revisión de suspensión", status: "Recibida" },
   ],
   [{ id: "a11", time: "10:00", clientId: "2", vehicleId: "v3", reason: "Cambio de clutch", status: "Recibida" }],
-  [
-    { id: "a12", time: "09:00", clientId: "1", vehicleId: "v1", reason: "Ruido al frenar", status: "Recibida" },
-    { id: "a13", time: "12:00", clientId: "3", vehicleId: "v4", reason: "Servicio de 130,000 km", status: "Recibida" },
-  ],
+  [{ id: "a13", time: "12:00", clientId: "3", vehicleId: "v4", reason: "Servicio de 130,000 km", status: "Recibida" }],
   [{ id: "a14", time: "10:00", clientId: "4", vehicleId: "v5", reason: "Revisión de aire acondicionado", status: "Recibida" }],
   [{ id: "a15", time: "11:00", clientId: "6", vehicleId: "v8", reason: "Alineación y balanceo", status: "Recibida" }],
   [
@@ -91,7 +88,8 @@ export function nextOpenDays(from: string, n: number): string[] {
   return days;
 }
 
-function prevOpenDay(before: string): string {
+// Último día abierto antes de `before` (sin incluirlo).
+export function prevOpenDay(before: string): string {
   let d = addDays(before, -1);
   while (!isOpen(d)) d = addDays(d, -1);
   return d;

@@ -1,6 +1,6 @@
 "use client";
 
-// Barra de prototipo con el selector «Ver como» (Main.dc.html). Visible en todas las rutas.
+// Barra de prototipo con el selector «Ver como» (Main.dc.html). Visible en la app y en /login, no en /v/*.
 import { useOptimistic, useTransition, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { setRole } from "@/app/actions/role";

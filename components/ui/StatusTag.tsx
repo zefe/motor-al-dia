@@ -1,5 +1,5 @@
 // Etiqueta de estado (.tag) para servicios y citas, con los tonos del prototipo.
-import type { ServiceStatus } from "@/lib/mock/dashboard";
+import type { ServiceStatus } from "@/lib/mock/services";
 
 export type TagStatus = ServiceStatus | "Programada" | "Recibida" | "Cancelada";
 

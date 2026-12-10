@@ -16,9 +16,9 @@ Spec Driven Design with the `/spec` and `/spec-impl` skills (https://github.com/
 
 Spec status:
 
-- SPEC 01 `01-shell-acceso-panel` — implemented and merged (PR #4, #5); acceptance criteria not yet checked off.
-- SPEC 02 `02-clientes-vehiculos-agenda` — draft (Borrador).
-- SPEC 03 — servicios, detalle, diagnóstico, presupuesto, pagos, WhatsApp, vista del cliente (pending).
+- SPEC 01 `01-shell-acceso-panel` — implemented and merged (PR #4, #5).
+- SPEC 02 `02-clientes-vehiculos-agenda` — implemented and merged (PR #6).
+- SPEC 03 `03-servicios-presupuesto-cliente` — all 15 steps implemented on its branch; acceptance criteria not yet checked off, not merged.
 - SPEC 04 — equipo, horarios, tienda y administración (pending).
 
 ## Skills
@@ -34,7 +34,19 @@ App layout (from SPEC 01):
 - Simulated role in cookie `mad-role` (`lib/roles.ts`, `lib/session.ts` `getRole()` is server-only and request-time, so call it inside `<Suspense>`; changed via the `app/actions/role.ts` server action from `components/shell/ProtoBar.tsx`). Roles `owner | receptionist | mechanic | admin`; section access map `ACCESS` in `lib/roles.ts`.
 - `lib/nav.ts`: per-role menu. `app/(app)/layout.tsx`: shell (`Sidebar`, `TopBar`, and on mobile `BottomNav` with the «Más» sheet).
 - `components/shell/RoleGate.tsx` blocks routes a role can't see; `app/(app)/[...pending]/page.tsx` + `ComingSoon` stub any section not built yet. Building a section means adding its real route, which takes precedence over the catch-all.
-- Mock data in `lib/mock/*.ts`. Shared SVG icons in `components/ui/Icon.tsx`, logo in `components/brand/Logo.tsx`.
+- The «Ver como» bar (`components/shell/RoleProtoBar.tsx`) lives in the `(app)` and `login` layouts, not the root layout: `/v/[token]` is the public customer view and must not show it.
+- Mock data in `lib/mock/*.ts`. Dates are relative to today: server code passes `getToday()` (`lib/session.ts`), never `new Date()`. Shared SVG icons in `components/ui/Icon.tsx`, logo in `components/brand/Logo.tsx`.
+
+Services (from SPEC 03):
+
+- Services live in `lib/mock/services.ts`. Amounts are never stored: totals, paid and balance come from `lib/service-totals.ts`.
+- `components/services/ServiceDetail.tsx` holds the six tabs and one `useReducer` (`serviceReducer.ts`) shared by all of them. A simulated change is an action that updates the service, adds a history event and sets the toast; it is lost on reload. `/v/[token]` always shows the base data.
+- The tab is in `?tab=`, set with `window.history.pushState` and read with `useSearchParams`. `page.tsx` must not read `searchParams`.
+- The mechanic sees quote amounts read-only, but never payments, balances or payment events (`payment: true`) in the history.
+- `components/ui/Modal.tsx`: keep it mounted and control it with `open`, so it closes when leaving the route.
+
+General:
+
 - No new npm dependencies so far; keep it that way unless a spec decides otherwise.
 
 Flags in `next.config.ts` that change how code must be written (docs under `node_modules/next/dist/docs/01-app/`):
