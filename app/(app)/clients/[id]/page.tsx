@@ -8,14 +8,9 @@ import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { formatShortYear } from "@/lib/date";
 import { formatKm, formatMoney, formatPhone } from "@/lib/format";
-import {
-  clientServices,
-  currentService,
-  getClient,
-  getVehicle,
-  vehicleName,
-  vehiclesOf,
-} from "@/lib/mock/clients";
+import { getClient, getVehicle, vehicleName, vehiclesOf } from "@/lib/mock/clients";
+import { clientBalance, clientServices, currentService } from "@/lib/mock/services";
+import { getToday } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Cliente · Motor al Día" };
 
@@ -44,8 +39,10 @@ async function ClientDetail({
   const client = getClient(id);
   if (!client) notFound();
 
+  const today = await getToday();
   const vehicles = vehiclesOf(client.id);
-  const recent = clientServices(client.id).slice(0, 3);
+  const balance = clientBalance(client.id, today);
+  const recent = clientServices(client.id, today).slice(0, 3);
   const savedTitle = typeof saved === "string" ? SAVED[saved] : undefined;
 
   return (
@@ -92,7 +89,7 @@ async function ClientDetail({
             </div>
             <div className="grid-auto">
               {vehicles.map((v) => {
-                const current = currentService(v.id);
+                const current = currentService(v.id, today);
                 return (
                   <div key={v.id} className="inset stack gap-2.5">
                     <div>
@@ -139,7 +136,7 @@ async function ClientDetail({
                       <div className="c-main">
                         <span className="t1">{s.reason}</span>
                         <span className="t2">
-                          {v ? vehicleName(v) : ""} · {formatShortYear(s.receivedOn)}
+                          {v ? vehicleName(v) : ""} · {formatShortYear(s.received.date)}
                         </span>
                       </div>
                       <StatusTag status={s.status} />
@@ -164,7 +161,7 @@ async function ClientDetail({
             </div>
             <div>
               <span>Saldo pendiente</span>
-              <b className={client.balance > 0 ? "num text-rd" : "num"}>{formatMoney(client.balance)}</b>
+              <b className={balance > 0 ? "num text-rd" : "num"}>{formatMoney(balance)}</b>
             </div>
           </div>
           <a
