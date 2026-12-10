@@ -91,7 +91,8 @@ export function findByPhone(phone: string, exceptId?: string): Client | undefine
   return CLIENTS.find((c) => c.id !== exceptId && c.phone === d);
 }
 
-function fold(s: string): string {
+// Sin mayúsculas ni acentos, para comparar búsquedas.
+export function fold(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
