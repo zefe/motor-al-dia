@@ -2,7 +2,7 @@
 // Detalle del servicio (ServicioDetalle.dc.html): encabezado, pasos y pestañas en la URL (?tab=).
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { DiagnosisTab } from "@/components/services/DiagnosisTab";
 import { HistoryTab } from "@/components/services/HistoryTab";
 import { PaymentsTab } from "@/components/services/PaymentsTab";
@@ -13,6 +13,7 @@ import { SummaryTab } from "@/components/services/SummaryTab";
 import { WhatsAppTab } from "@/components/services/WhatsAppTab";
 import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
+import { Toast } from "@/components/ui/Toast";
 import { formatShortYear, nowTime, todayISO } from "@/lib/date";
 import { vehicleName, type Client, type Vehicle } from "@/lib/mock/clients";
 import type { HistoryEvent, Service, ServiceStatus } from "@/lib/mock/services";
@@ -192,20 +193,6 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
         onPick={pickStatus}
       />
       {toast && <Toast key={toast.id} text={toast.text} onDone={() => dispatch({ type: "dismissToast" })} />}
-    </div>
-  );
-}
-
-// Aviso al pie de la pantalla; se quita solo. En celular queda por encima de la barra inferior.
-function Toast({ text, onDone }: { text: string; onDone: () => void }) {
-  const done = useEffectEvent(onDone);
-  useEffect(() => {
-    const timer = setTimeout(() => done(), 6000);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <div role="status" className="toast sticky bottom-5 z-10 self-start @max-[900px]:bottom-[88px]">
-      {text}
     </div>
   );
 }
