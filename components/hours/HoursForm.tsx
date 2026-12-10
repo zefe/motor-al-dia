@@ -1,10 +1,12 @@
 "use client";
 // Horarios y capacidad (Horarios.dc.html). Guardar es simulado: la agenda no cambia.
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { DayPreview } from "@/components/hours/DayPreview";
 import { SimulationToast, useSimulation } from "@/components/simulation/SimulationProvider";
+import { Alert } from "@/components/ui/Alert";
 import { useVisit } from "@/components/ui/useVisit";
-import { slotsOf, TIMEZONES, type Range, type WorkshopHours } from "@/lib/mock/hours";
+import { isOutside, slotsOf, TIMEZONES, type Range, type WorkshopHours } from "@/lib/mock/hours";
 
 const DAYS = [
   { short: "L", name: "Lunes" },
@@ -32,7 +34,17 @@ type Draft = Omit<WorkshopHours, "capacity"> & { capacity: string };
 
 const toDraft = (hours: WorkshopHours): Draft => ({ ...hours, capacity: String(hours.capacity) });
 
-export function HoursForm() {
+// Cita «Programada» de hoy en adelante.
+export type ScheduledRow = {
+  id: string;
+  date: string; // ISO
+  time: string; // "10:00"
+  dayLabel: string; // «Mié 9 dic»
+  client: string;
+  vehicle: string; // «Chevrolet Spark»
+};
+
+export function HoursForm({ scheduled }: { scheduled: ScheduledRow[] }) {
   // Al salir de la ruta se descarta lo que no se guardó.
   const visit = useVisit();
   return (
@@ -45,13 +57,13 @@ export function HoursForm() {
           </span>
         </div>
       </div>
-      <Fields key={visit} />
+      <Fields key={visit} scheduled={scheduled} />
       <SimulationToast />
     </div>
   );
 }
 
-function Fields() {
+function Fields({ scheduled }: { scheduled: ScheduledRow[] }) {
   const { state, dispatch } = useSimulation();
   const [draft, setDraft] = useState(() => toDraft(state.hours));
   const [editingSaturday, setEditingSaturday] = useState(false);
@@ -66,6 +78,8 @@ function Fields() {
     capacity: capacity >= 1 && capacity <= 10 ? "" : "Escribe un número entre 1 y 10.",
   };
   const valid = !Object.values(errors).some(Boolean);
+  // Con algún dato incorrecto todavía no hay un horario nuevo con qué comparar.
+  const outside = valid ? scheduled.filter((a) => isOutside(a, { ...draft, capacity })) : [];
   const saturdayOpen = editingSaturday || errors.saturday !== "";
 
   function setSaturday(changes: Partial<Range>) {
@@ -232,13 +246,15 @@ function Fields() {
             </div>
           </div>
 
+          {outside.length > 0 && <OutsideAlert rows={outside} />}
+
           {/* En celular no se pega abajo: la barra inferior la taparía. */}
           <div className="formbar @max-[900px]:static">
             <button type="button" className="btn btn-g" onClick={discard}>
               Descartar cambios
             </button>
             <button type="submit" className="btn btn-p" disabled={!valid}>
-              Guardar horarios
+              {outside.length > 0 ? "Guardar y revisar citas" : "Guardar horarios"}
             </button>
           </div>
         </form>
@@ -246,6 +262,28 @@ function Fields() {
 
       <DayPreview slots={slotsOf(draft.weekday, draft.duration)} capacity={capacity} valid={valid} />
     </div>
+  );
+}
+
+function OutsideAlert({ rows }: { rows: ScheduledRow[] }) {
+  return (
+    <Alert variant="warn" title="Hay citas que quedan fuera del nuevo horario">
+      Si guardas, estas citas se conservan pero tendrás que reprogramarlas:
+      <div className="stack mt-2.5 gap-1.5">
+        {rows.map((a) => (
+          <Link
+            key={a.id}
+            href={`/schedule/${a.id}`}
+            className="inset between bg-black/25 text-inherit hover:bg-black/40 hover:text-inherit"
+          >
+            <span>
+              {a.dayLabel} · {a.time} · {a.client}
+            </span>
+            <span className="faint">{a.vehicle}</span>
+          </Link>
+        ))}
+      </div>
+    </Alert>
   );
 }
 
