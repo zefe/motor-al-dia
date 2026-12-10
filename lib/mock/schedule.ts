@@ -91,7 +91,8 @@ export function nextOpenDays(from: string, n: number): string[] {
   return days;
 }
 
-function prevOpenDay(before: string): string {
+// Último día abierto antes de `before` (sin incluirlo).
+export function prevOpenDay(before: string): string {
   let d = addDays(before, -1);
   while (!isOpen(d)) d = addDays(d, -1);
   return d;
