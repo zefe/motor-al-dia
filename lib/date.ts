@@ -126,3 +126,8 @@ export function formatDayMonth(iso: string): string {
   const d = toUTC(iso);
   return `${d.getUTCDate()} de ${MONTHS[d.getUTCMonth()]}`;
 }
+
+// «dic 2026»
+export function formatMonthShort(iso: string): string {
+  return `${MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
