@@ -1,6 +1,6 @@
 # SPEC 02 — Clientes, vehículos y agenda (MVP visual)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-08
 > **Objective:** Construir dentro del shell las pantallas de clientes, vehículos y agenda de citas, fieles a `Clientes.dc.html`, `Vehiculos.dc.html` y `Agenda.dc.html`, con datos ficticios, guardado simulado y la agenda sobre la fecha real.
