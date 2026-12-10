@@ -65,6 +65,7 @@ export type HistoryEvent = {
   at: Stamp;
   by: string;
   tone: "" | "or" | "bl" | "gr" | "rd";
+  payment?: true; // el mecánico no ve los pagos, tampoco en el historial
 };
 
 export type Service = {
@@ -156,6 +157,7 @@ function work(id: string, w: Work): (at: At) => Partial<Content> {
         at: at(...when),
         by: RECEPTION,
         tone: "gr" as const,
+        payment: true as const,
       })),
     ];
     if (w.repairAt) events.push({ title: "Estado: En reparación", at: at(...w.repairAt), by: MECHANIC.name, tone: "bl" });
@@ -267,7 +269,7 @@ function versaContent(at: At): Partial<Content> {
     events: [
       { title: "Diagnóstico agregado", at: at(0, "13:30"), by: MECHANIC.name, tone: "bl" },
       { title: "Presupuesto v1 autorizado por WhatsApp", at: at(0, "18:45"), by: `registrado por ${RECEPTION}`, tone: "gr" },
-      { title: "Anticipo registrado · $1,000 en efectivo", at: at(0, "19:10"), by: RECEPTION, tone: "gr" },
+      { title: "Anticipo registrado · $1,000 en efectivo", at: at(0, "19:10"), by: RECEPTION, tone: "gr", payment: true },
       { title: "Estado: En reparación", at: at(1, "10:05"), by: MECHANIC.name, tone: "bl" },
       { title: "Fotografías agregadas (3)", at: at(1, "16:40"), by: MECHANIC.name, tone: "bl" },
       {

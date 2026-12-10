@@ -97,7 +97,7 @@ export type Payment = {
   note: string;
 };
 
-export type HistoryEvent = { id: string; title: string; at: Stamp; by: string; tone: "" | "or" | "bl" | "gr" | "rd" };
+export type HistoryEvent = { id: string; title: string; at: Stamp; by: string; tone: "" | "or" | "bl" | "gr" | "rd"; payment?: true };
 
 export type Service = {
   id: string;                   // "1".."4" y "s5".."s19"
@@ -313,7 +313,7 @@ Archivos modificados:
 - En un servicio que ya venía cerrado en los datos, el enlace dice «Vencido», no tiene acciones y no se incluye en el mensaje.
 - «Registrar entrega» aparece en «Vehículo listo» si el servicio no está cerrado. El modal avisa el saldo si es mayor que 0 y pide fecha y hora, y «Recibió» («Escribe quién recibió el vehículo.»). Guardar cambia el estado a «Entregado».
 
-**Historial.** Línea de tiempo del evento más nuevo al más antiguo. Los eventos simulados van arriba y terminan en « · simulación».
+**Historial.** Línea de tiempo del evento más nuevo al más antiguo. Los eventos simulados van arriba y terminan en « · simulación». El mecánico no ve los eventos de pago.
 
 **Vista del cliente.** Columna de 480 px como máximo, centrada en escritorio. Encabezado con el taller, saludo con el primer nombre, vehículo, placas y folio.
 
@@ -458,6 +458,7 @@ Al implementar cada pantalla se usa el skill `/frontend-design` (indicado en `CL
 - **Sí:** solo se registra respuesta de la versión vigente y sin respuesta. Si el cliente cambia de opinión se crea otra versión. El prototipo permite elegir versiones anteriores.
 - **Sí:** el presupuesto solo permite agregar conceptos. El prototipo no tiene UI para editar o quitar.
 - **Sí:** el mecánico ve los importes del presupuesto en solo lectura, como el prototipo. Los pagos y el saldo siguen ocultos.
+- **Sí:** ocultar los eventos de pago al mecánico en «Historial». El prototipo los muestra, pero contradice que los pagos le queden ocultos. Decidido durante la implementación.
 - **Sí:** fotos simuladas, sin cámara ni archivos.
 - **Sí:** `wa.me` real con el texto cargado, igual que SPEC 02. Nada se envía hasta que la persona pulse enviar.
 - **Sí:** confirmación «¿Enviaste el mensaje?». La app no puede saber si se envió, y el prototipo describe ese registro.

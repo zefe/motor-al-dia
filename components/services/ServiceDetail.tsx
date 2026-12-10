@@ -2,20 +2,25 @@
 // Detalle del servicio (ServicioDetalle.dc.html): encabezado, pasos y pestañas en la URL (?tab=).
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useEffectEvent, useReducer, useState } from "react";
+import { DiagnosisTab } from "@/components/services/DiagnosisTab";
 import { HistoryTab } from "@/components/services/HistoryTab";
+import { initDetail, serviceReducer, type Author } from "@/components/services/serviceReducer";
+import { StatusModal } from "@/components/services/StatusModal";
 import { SummaryTab } from "@/components/services/SummaryTab";
 import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { formatShortYear } from "@/lib/date";
+import { formatShortYear, nowTime, todayISO } from "@/lib/date";
 import { vehicleName, type Client, type Vehicle } from "@/lib/mock/clients";
-import type { Service, ServiceStatus } from "@/lib/mock/services";
-import type { Role } from "@/lib/roles";
+import type { HistoryEvent, Service, ServiceStatus } from "@/lib/mock/services";
+import { USERS, type Role } from "@/lib/roles";
 
 export type TabId = "summary" | "diagnosis" | "quote" | "payments" | "whatsapp" | "history";
 
 // office: solo dueño y recepción; el mecánico no cobra ni comparte.
 const TABS: { id: TabId; label: string; office?: true }[] = [
   { id: "summary", label: "Resumen" },
+  { id: "diagnosis", label: "Diagnóstico y fotos" },
   { id: "history", label: "Historial" },
 ];
 
@@ -30,14 +35,16 @@ const FLOW: { status: ServiceStatus; label: string }[] = [
 ];
 
 type ServiceDetailProps = {
-  service: Service;
+  service: Service; // datos base; los cambios viven en el reductor
   vehicle: Vehicle;
   client: Client;
   appointmentLabel: string; // «8 dic · 11:00» o «Sin cita»
   role: Role;
 };
 
-export function ServiceDetail({ service, vehicle, client, appointmentLabel, role }: ServiceDetailProps) {
+export function ServiceDetail({ service: base, vehicle, client, appointmentLabel, role }: ServiceDetailProps) {
+  const [{ service, uploads, simulated, toast }, dispatch] = useReducer(serviceReducer, base, initDetail);
+  const [statusOpen, setStatusOpen] = useState(false);
   const canOffice = role !== "mechanic";
   const tabs = TABS.filter((t) => canOffice || !t.office);
   // Una pestaña desconocida, o que el rol no ve, muestra «Resumen».
@@ -49,6 +56,17 @@ export function ServiceDetail({ service, vehicle, client, appointmentLabel, role
     if (id !== tab) window.history.pushState(null, "", `?tab=${id}`);
   }
   const hasTab = (id: TabId) => tabs.some((t) => t.id === id);
+
+  // Firma de cada cambio: el usuario del rol activo y la hora del taller.
+  const author = (): Author => ({ by: USERS[role].name, at: { date: todayISO(), time: nowTime() } });
+
+  // El mecánico no ve pagos, tampoco en el historial.
+  const visible = (events: HistoryEvent[]) => (canOffice ? events : events.filter((e) => !e.payment));
+
+  function pickStatus(status: ServiceStatus) {
+    setStatusOpen(false);
+    if (status !== service.status) dispatch({ type: "status", status, ...author() });
+  }
 
   return (
     <div className="screen">
@@ -66,6 +84,22 @@ export function ServiceDetail({ service, vehicle, client, appointmentLabel, role
           <span className="muted">
             {client.name} · {vehicle.plates} · Recibido el {formatShortYear(service.received.date)}
           </span>
+        </div>
+        <div className="actions">
+          <button type="button" className="btn btn-s" onClick={() => setStatusOpen(true)}>
+            Cambiar estado
+          </button>
+          {hasTab("whatsapp") && (
+            <button type="button" className="btn btn-wa" onClick={() => openTab("whatsapp")}>
+              <Icon name="whatsapp" size={18} strokeWidth={2} />
+              Compartir
+            </button>
+          )}
+          {hasTab("payments") && (
+            <button type="button" className="btn btn-p" onClick={() => openTab("payments")}>
+              Registrar pago
+            </button>
+          )}
         </div>
       </div>
 
@@ -100,8 +134,34 @@ export function ServiceDetail({ service, vehicle, client, appointmentLabel, role
             openTab={openTab}
           />
         )}
-        {tab === "history" && <HistoryTab events={service.history} />}
+        {tab === "diagnosis" && (
+          <DiagnosisTab service={service} uploads={uploads} dispatch={dispatch} author={author} />
+        )}
+        {tab === "history" && <HistoryTab events={visible(service.history)} simulated={visible(simulated)} />}
       </div>
+
+      <StatusModal
+        open={statusOpen}
+        onClose={() => setStatusOpen(false)}
+        current={service.status}
+        canOffice={canOffice}
+        onPick={pickStatus}
+      />
+      {toast && <Toast key={toast.id} text={toast.text} onDone={() => dispatch({ type: "dismissToast" })} />}
+    </div>
+  );
+}
+
+// Aviso al pie de la pantalla; se quita solo. En celular queda por encima de la barra inferior.
+function Toast({ text, onDone }: { text: string; onDone: () => void }) {
+  const done = useEffectEvent(onDone);
+  useEffect(() => {
+    const timer = setTimeout(() => done(), 6000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div role="status" className="toast sticky bottom-5 z-10 self-start @max-[900px]:bottom-[88px]">
+      {text}
     </div>
   );
 }
