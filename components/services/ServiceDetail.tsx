@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useReducer, useState } from "react";
 import { DiagnosisTab } from "@/components/services/DiagnosisTab";
 import { HistoryTab } from "@/components/services/HistoryTab";
+import { QuoteTab } from "@/components/services/QuoteTab";
 import { initDetail, serviceReducer, type Author } from "@/components/services/serviceReducer";
 import { StatusModal } from "@/components/services/StatusModal";
 import { SummaryTab } from "@/components/services/SummaryTab";
@@ -21,6 +22,7 @@ export type TabId = "summary" | "diagnosis" | "quote" | "payments" | "whatsapp" 
 const TABS: { id: TabId; label: string; office?: true }[] = [
   { id: "summary", label: "Resumen" },
   { id: "diagnosis", label: "Diagnóstico y fotos" },
+  { id: "quote", label: "Presupuesto" },
   { id: "history", label: "Historial" },
 ];
 
@@ -137,6 +139,7 @@ export function ServiceDetail({ service: base, vehicle, client, appointmentLabel
         {tab === "diagnosis" && (
           <DiagnosisTab service={service} uploads={uploads} dispatch={dispatch} author={author} />
         )}
+        {tab === "quote" && <QuoteTab service={service} canOffice={canOffice} />}
         {tab === "history" && <HistoryTab events={visible(service.history)} simulated={visible(simulated)} />}
       </div>
 
