@@ -1,6 +1,6 @@
 # SPEC 03 — Servicios, presupuesto, pagos y vista del cliente (MVP visual)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-09
 > **Objective:** Construir el recorrido completo de un servicio, desde recibir el vehículo hasta entregarlo, con su diagnóstico, presupuesto, pagos, mensaje de WhatsApp y enlace privado del cliente, fiel al prototipo y con datos ficticios.
